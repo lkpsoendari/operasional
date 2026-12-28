@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LKP Batik Soendari — Sistem Operasional & Manajemen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- jsPDF & AutoTable for PDF Receipts & Reports -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0F1E36',
+                            soft: '#1A2D4D',
+                            light: '#2A4166',
+                        },
+                        beige: {
+                            DEFAULT: '#F7F5F0',
+                            dark: '#EDE9DF',
+                        },
+                        slateui: {
+                            DEFAULT: '#526A85',
+                            50: '#F4F7FA',
+                            100: '#E6ECF2',
+                            200: '#E2E8F0',
+                            300: '#CBD5E1',
+                            400: '#94A3B8',
+                            500: '#647D99',
+                            600: '#526A85',
+                            700: '#3B5068',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F7F5F0;
+            color: #0F1E36;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F4F7FA; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-clean {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 0.875rem;
+            box-shadow: 0 1px 2px 0 rgba(15, 30, 54, 0.03);
+        }
+        .input-clean {
+            width: 100%;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 0.625rem;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.875rem;
+            color: #0F1E36;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .input-clean:focus {
+            outline: none;
+            border-color: #526A85;
+            box-shadow: 0 0 0 3px rgba(82, 106, 133, 0.12);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen overflow-x-hidden">
+
+    <!-- ==================== HALAMAN LOGIN PIN ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-[60] bg-beige flex items-center justify-center p-4">
+        <div class="w-full max-w-md card-clean p-8 space-y-6 shadow-lg">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-navy text-white flex items-center justify-center mx-auto shadow-sm">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <h1 class="font-display font-bold text-xl text-navy">LKP Batik Soendari</h1>
+                <p class="text-xs text-slateui-500">Sistem Operasional &amp; Manajemen Internal Tim</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-role" class="block text-xs font-semibold text-slateui-700 mb-1.5">Pilih Akun / Peran</label>
+                    <select id="login-role" class="input-clean font-semibold" required>
+                        <option value="Manager">Manager</option>
+                        <option value="Staff 1">Staff 1</option>
+                        <option value="Staff 2">Staff 2</option>
+                        <option value="Tim Kreatif">Tim Kreatif</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="login-pin" class="block text-xs font-semibold text-slateui-700 mb-1.5">Masukkan PIN (4 Digit)</label>
+                    <input type="password" id="login-pin" inputmode="numeric" maxlength="4" placeholder="••••" required
+                        class="input-clean text-center tracking-[0.5em] text-lg font-bold">
+                </div>
+                <div id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center">
+                    PIN salah. Silakan coba lagi.
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-navy-soft text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk ke Sistem</span>
+                </button>
+            </form>
+
+            <div class="pt-4 border-t border-slateui-200 text-[11px] text-slateui-500 text-center space-y-1">
+                <div class="font-semibold text-slateui-600">PIN Default Tim:</div>
+                <div>Manager: <b>1111</b> • Staff 1: <b>2222</b> • Staff 2: <b>3333</b> • Tim Kreatif: <b>4444</b></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OVERLAY SIDEBAR (MOBILE) ==================== -->
+    <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-navy/40 backdrop-blur-[2px] z-40 lg:hidden"></div>
+
+    <!-- ==================== APLIKASI UTAMA ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex">
+        <!-- SIDEBAR NAVIGASI (DEEP NAVY) -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-navy text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 flex-shrink-0 border-r border-navy-soft">
+            <div class="flex flex-col h-full overflow-y-auto">
+                <!-- Brand -->
+                <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-navy-soft border border-white/15 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-slateui-200"></i>
+                        </div>
+                        <div class="leading-tight">
+                            <div class="font-display font-bold text-sm tracking-tight text-white">LKP Batik Soendari</div>
+                            <div class="text-[11px] text-slateui-300 font-medium">Operasional Internal</div>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar(false)" class="lg:hidden text-slateui-300 hover:text-white p-1">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Status User & Firebase -->
+                <div class="p-4 border-b border-white/10 bg-navy-soft/60 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slateui-300 font-semibold">Sedang Login</div>
+                            <div id="sidebar-user-name" class="text-sm font-bold text-white">-</div>
+                        </div>
+                        <button onclick="handleLogout()" title="Keluar / Ganti Akun" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-slateui-200">
+                        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="db-status-text">Menghubungkan Firebase...</span>
+                    </div>
+                </div>
+
+                <!-- Menu Navigasi -->
+                <nav class="p-3 space-y-1 flex-grow text-[13px] font-medium">
+                    <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/10 text-white transition">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span>
+                    </button>
+                    <button data-nav="booking" onclick="navigateTo('booking')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="receipt" class="w-4 h-4"></i><span>Booking &amp; Kasir</span>
+                    </button>
+                    <button data-nav="calendar" onclick="navigateTo('calendar')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i><span>Kalender Jadwal</span>
+                    </button>
+                    <button data-nav="list-booking" onclick="navigateTo('list-booking')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="list-checks" class="w-4 h-4"></i><span>List Jadwal &amp; Booking</span>
+                    </button>
+                    <button data-nav="catalog" onclick="navigateTo('catalog')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="layers" class="w-4 h-4"></i><span>Katalog &amp; Pricelist</span>
+                    </button>
+                    <!-- HANYA MANAGER & TIM KREATIF -->
+                    <button id="nav-finance" data-nav="finance" onclick="navigateTo('finance')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="wallet" class="w-4 h-4"></i><span>Keuangan &amp; Omzet</span>
+                    </button>
+                    <button data-nav="team" onclick="navigateTo('team')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="clipboard-check" class="w-4 h-4"></i><span>Laporan Harian Tim</span>
+                    </button>
+                    <button data-nav="reports" onclick="navigateTo('reports')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition">
+                        <i data-lucide="file-down" class="w-4 h-4"></i><span>Pusat Laporan &amp; Export</span>
+                    </button>
+                </nav>
+
+                <div class="p-4 border-t border-white/10 text-[11px] text-slateui-400 text-center">
+                    LKP Batik Soendari &copy; 2026
+                </div>
+            </div>
+        </aside>
+
+        <!-- AREA KONTEN UTAMA -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Bar -->
+            <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slateui-200 px-4 sm:px-8 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg bg-slateui-50 text-navy border border-slateui-200 hover:bg-slateui-100">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <h1 id="page-title" class="font-display font-bold text-lg sm:text-xl text-navy truncate">Dashboard</h1>
+                </div>
+                <div class="flex items-center gap-3 flex-shrink-0">
+                    <span id="header-date" class="hidden md:inline-block text-xs font-medium text-slateui-600 bg-beige px-3 py-1.5 rounded-lg border border-slateui-200"></span>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-navy bg-slateui-100 border border-slateui-200 px-3 py-1.5 rounded-lg">
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-slateui-600"></i>
+                        <span id="header-user-name">-</span>
+                    </span>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- ========== 1. DASHBOARD ========== -->
+                <section id="view-dashboard" class="page-view fade-in space-y-6">
+                    <!-- PENGINGAT JADWAL (REMINDER BAR) -->
+                    <div id="reminder-bar" class="card-clean p-5 border-l-4 border-l-navy bg-white space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-display font-bold text-sm sm:text-base text-navy">Pengingat Jadwal Workshop</h2>
+                                    <p class="text-[11px] text-slateui-500">Daftar booking aktif untuk <strong>Hari Ini</strong> dan <strong>Besok (H+1)</strong></p>
+                                </div>
+                            </div>
+                            <button onclick="navigateTo('calendar')" class="text-xs font-semibold text-slateui hover:text-navy">Buka Kalender &rarr;</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-3.5 rounded-xl bg-slateui-50 border border-slateui-200 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-bold text-navy border-b border-slateui-200 pb-1.5">
+                                    <span>Hari Ini</span>
+                                    <span id="rem-today-date" class="text-slateui-500 font-medium"></span>
+                                </div>
+                                <div id="rem-today-list" class="space-y-1.5 text-xs"></div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slateui-50 border border-slateui-200 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-bold text-navy border-b border-slateui-200 pb-1.5">
+                                    <span>Besok (H+1)</span>
+                                    <span id="rem-tomorrow-date" class="text-slateui-500 font-medium"></span>
+                                </div>
+                                <div id="rem-tomorrow-list" class="space-y-1.5 text-xs"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Periode -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="card-clean p-5">
+                            <div class="flex items-center justify-between text-slateui-500 text-xs font-semibold">
+                                <span>Booking Hari Ini</span>
+                                <div class="w-8 h-8 rounded-lg bg-slateui-100 text-navy flex items-center justify-center"><i data-lucide="calendar-check" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="dash-bk-today" class="font-display text-2xl font-bold text-navy mt-3">0 Booking</div>
+                            <div id="dash-pax-today" class="text-[11px] text-slateui-500 mt-0.5">0 peserta</div>
+                        </div>
+                        <div class="card-clean p-5">
+                            <div class="flex items-center justify-between text-slateui-500 text-xs font-semibold">
+                                <span>Total Booking Bulan Ini</span>
+                                <div class="w-8 h-8 rounded-lg bg-beige-dark text-slateui-700 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="dash-bk-month" class="font-display text-2xl font-bold text-navy mt-3">0 Booking</div>
+                            <div id="dash-pax-month" class="text-[11px] text-slateui-500 mt-0.5">0 peserta</div>
+                        </div>
+                        <!-- Kartu Omzet hanya untuk Manager & Tim Kreatif -->
+                        <div id="dash-card-omzet-daily" class="card-clean p-5">
+                            <div class="flex items-center justify-between text-slateui-500 text-xs font-semibold">
+                                <span>Omzet Hari Ini</span>
+                                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="dash-omzet-today" class="font-display text-2xl font-bold text-navy mt-3">Rp 0</div>
+                            <div class="text-[11px] text-slateui-500 mt-0.5">Pemasukan tercatat</div>
+                        </div>
+                        <div id="dash-card-omzet-monthly" class="card-clean p-5">
+                            <div class="flex items-center justify-between text-slateui-500 text-xs font-semibold">
+                                <span>Omzet Bulan Ini</span>
+                                <div class="w-8 h-8 rounded-lg bg-slateui-100 text-navy flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+                            </div>
+                            <div id="dash-omzet-month" class="font-display text-2xl font-bold text-navy mt-3">Rp 0</div>
+                            <div class="text-[11px] text-slateui-500 mt-0.5">Akumulasi bulan ini</div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Ringkasan Bawah -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-clean p-5 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slateui-200 pb-3">
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-navy">Sisa Slot Sesi Hari Ini</h3>
+                                    <p class="text-[11px] text-slateui-500">Kapasitas 3 slot booking per sesi jam</p>
+                                </div>
+                                <button onclick="navigateTo('booking')" class="text-xs font-semibold text-slateui hover:text-navy">+ Booking</button>
+                            </div>
+                            <div id="dash-sessions-overview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
+
+                        <div class="card-clean p-5 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slateui-200 pb-3">
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-navy">Laporan Kerja Tim Terbaru</h3>
+                                    <p class="text-[11px] text-slateui-500">Manager, Staff &amp; Tim Kreatif</p>
+                                </div>
+                                <button onclick="navigateTo('team')" class="text-xs font-semibold text-slateui hover:text-navy">+ Isi Laporan</button>
+                            </div>
+                            <div id="dash-team-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== 2. BOOKING & KASIR WORKSHOP ========== -->
+                <section id="view-booking" class="hidden page-view fade-in space-y-6">
+                    <form id="booking-form" onsubmit="handleSaveBooking(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div class="lg:col-span-8 card-clean p-6 space-y-5">
+                            <div class="border-b border-slateui-200 pb-3">
+                                <h2 class="font-display font-bold text-lg text-navy">Form Booking &amp; Kasir Workshop</h2>
+                                <p class="text-xs text-slateui-500">Kapasitas maksimal 3 booking per sesi jam. Harga flat per peserta (tanpa diskon rombongan).</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Nama Customer / Instansi *</label>
+                                    <input type="text" id="bk-name" required placeholder="Contoh: Rina / SMAN 1 Trenggalek" class="input-clean">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">No. WhatsApp / Telepon *</label>
+                                    <input type="tel" id="bk-wa" required placeholder="0812xxxxxxxx" class="input-clean">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Tanggal Workshop *</label>
+                                    <input type="date" id="bk-date" onchange="handleDateOrSessionChange()" required class="input-clean">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Sesi Jam Workshop *</label>
+                                    <select id="bk-session" onchange="handleDateOrSessionChange()" required class="input-clean">
+                                        <option value="08:00">08:00 WIB</option>
+                                        <option value="09:00">09:00 WIB</option>
+                                        <option value="10:00">10:00 WIB</option>
+                                        <option value="11:00">11:00 WIB</option>
+                                        <option value="12:00">12:00 WIB</option>
+                                        <option value="13:00">13:00 WIB</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Validasi 3 Slot -->
+                            <div id="bk-slot-status" class="p-3.5 rounded-xl bg-slateui-50 border border-slateui-200 flex items-center justify-between gap-3 text-xs">
+                                <span id="bk-slot-text" class="font-medium text-navy">Memeriksa slot...</span>
+                                <span id="bk-slot-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">3/3 Tersedia</span>
+                            </div>
+
+                            <!-- Aturan Max H-1 -->
+                            <div id="bk-walkin-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
+                                <div class="font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4"></i> Aturan Booking Max H-1</div>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="bk-walkin-check" class="rounded border-amber-400 text-navy">
+                                    <span>Centang untuk <strong>Booking Mendadak / Walk-in</strong> (selama slot tersedia).</span>
+                                </label>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Paket Workshop *</label>
+                                    <select id="bk-package" onchange="updateBookingCalc()" required class="input-clean"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Jumlah Peserta *</label>
+                                    <input type="number" id="bk-qty" min="1" value="2" oninput="updateBookingCalc()" required class="input-clean font-bold">
+                                </div>
+                            </div>
+
+                            <div class="px-3.5 py-2.5 rounded-xl bg-slateui-50 border border-slateui-200 text-xs flex flex-wrap items-center justify-between gap-2">
+                                <span id="bk-cat-text" class="text-navy font-medium">Kategori: <strong>Individu (2–20 org)</strong> • 1 Tutor &amp; 1 Staf</span>
+                                <span class="text-slateui-500">Harga Flat × Jumlah Peserta</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Tutor yang Ditugaskan</label>
+                                    <input type="text" id="bk-tutor" placeholder="Misal: Ibu Sri / Tim Tutor A" class="input-clean">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">PIC Staf / Kasir</label>
+                                    <input type="text" id="bk-pic" class="input-clean">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slateui-200">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Metode Pembayaran</label>
+                                    <select id="bk-method" class="input-clean">
+                                        <option value="Cash">Cash / Tunai</option>
+                                        <option value="Transfer">Transfer Bank</option>
+                                        <option value="QRIS">QRIS</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Status Pembayaran</label>
+                                    <select id="bk-pay-status" onchange="updateBookingCalc()" class="input-clean font-semibold">
+                                        <option value="Lunas">Lunas</option>
+                                        <option value="DP">DP (Uang Muka)</option>
+                                    </select>
+                                </div>
+                                <div id="bk-dp-wrapper" class="hidden">
+                                    <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Nominal DP (Rp)</label>
+                                    <input type="number" id="bk-dp" min="0" value="0" oninput="updateBookingCalc()" class="input-clean font-bold">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Catatan</label>
+                                <textarea id="bk-notes" rows="2" placeholder="Request motif atau keterangan tambahan..." class="input-clean"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Kasir -->
+                        <div class="lg:col-span-4 bg-navy text-white rounded-2xl p-6 shadow-sm space-y-5 lg:sticky lg:top-24">
+                            <div class="border-b border-white/15 pb-3 flex items-center justify-between">
+                                <h3 class="font-display font-bold text-base">Ringkasan Kasir</h3>
+                                <span class="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-slateui-200">Nota PDF</span>
+                            </div>
+                            <div class="space-y-3 text-xs">
+                                <div class="flex justify-between gap-2"><span class="text-slateui-300">Paket</span><strong id="sum-pkg" class="text-right">-</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slateui-300">Harga / Orang</span><strong id="sum-price">Rp 0</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slateui-300">Jumlah Peserta</span><strong id="sum-qty">0 orang</strong></div>
+                                <div class="flex justify-between gap-2 pt-3 border-t border-white/15 items-end">
+                                    <span class="text-slateui-300">Total Tagihan</span>
+                                    <strong id="sum-total" class="font-display text-2xl text-white">Rp 0</strong>
+                                </div>
+                                <div class="flex justify-between gap-2"><span class="text-slateui-300">Dibayar</span><strong id="sum-paid" class="text-emerald-300">Rp 0</strong></div>
+                                <div class="flex justify-between gap-2"><span class="text-slateui-300">Sisa</span><strong id="sum-remain" class="text-slateui-200">Rp 0</strong></div>
+                            </div>
+                            <button type="submit" id="btn-submit-booking"
+                                class="w-full py-3 rounded-xl bg-white hover:bg-slateui-100 text-navy font-bold text-sm transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i data-lucide="file-down" class="w-4 h-4"></i>
+                                <span>Simpan &amp; Cetak Nota PDF</span>
+                            </button>
+                            <p class="text-[11px] text-slateui-300 text-center">Pemasukan otomatis masuk ke Buku Kas.</p>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ========== 3. KALENDER JADWAL & BOOKING ========== -->
+                <section id="view-calendar" class="hidden page-view fade-in space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Kalender Bulanan -->
+                        <div class="lg:col-span-8 card-clean p-5 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slateui-200 pb-3">
+                                <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-lg bg-slateui-50 hover:bg-slateui-100 border border-slateui-200 text-navy">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <h2 id="cal-month-label" class="font-display font-bold text-base sm:text-lg text-navy">Desember 2026</h2>
+                                <button onclick="changeCalendarMonth(1)" class="p-2 rounded-lg bg-slateui-50 hover:bg-slateui-100 border border-slateui-200 text-navy">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slateui-500 uppercase">
+                                <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                            </div>
+                            <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5"></div>
+                        </div>
+
+                        <!-- Panel Detail Tanggal Terpilih -->
+                        <div class="lg:col-span-4 card-clean p-5 space-y-4 lg:sticky lg:top-24">
+                            <div class="border-b border-slateui-200 pb-3 flex items-center justify-between">
+                                <div>
+                                    <div class="text-[11px] font-semibold text-slateui-500 uppercase">Jadwal Tanggal</div>
+                                    <h3 id="cal-selected-date-label" class="font-display font-bold text-base text-navy">-</h3>
+                                </div>
+                                <button onclick="quickBookFromCalendar()" class="px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-semibold hover:bg-navy-soft">+ Booking</button>
+                            </div>
+                            <div id="cal-selected-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== 4. LIST JADWAL & BOOKING (FULL CRUD) ========== -->
+                <section id="view-list-booking" class="hidden page-view fade-in space-y-6">
+                    <div class="card-clean overflow-hidden">
+                        <div class="p-4 border-b border-slateui-200 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="font-display font-bold text-base text-navy">Daftar Semua Jadwal &amp; Booking</h2>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="date" id="list-filter-date" onchange="renderBookingsList()" class="input-clean !py-1.5 !text-xs !w-auto">
+                                <select id="list-filter-status" onchange="renderBookingsList()" class="input-clean !py-1.5 !text-xs !w-auto font-medium">
+                                    <option value="ALL">Semua Status</option>
+                                    <option value="Terjadwal">Terjadwal</option>
+                                    <option value="Selesai">Selesai</option>
+                                    <option value="Dibatalkan">Dibatalkan</option>
+                                </select>
+                                <input type="text" id="list-search" oninput="renderBookingsList()" placeholder="Cari nama / kode..." class="input-clean !py-1.5 !text-xs !w-48">
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs min-w-[900px]">
+                                <thead class="bg-slateui-50 text-slateui-600 border-b border-slateui-200 font-semibold uppercase tracking-wider text-[11px]">
+                                    <tr>
+                                        <th class="py-3 px-4">Kode &amp; Customer</th>
+                                        <th class="py-3 px-4">Tanggal &amp; Jam Sesi</th>
+                                        <th class="py-3 px-4">Paket &amp; Peserta</th>
+                                        <th class="py-3 px-4">Total &amp; Bayar</th>
+                                        <th class="py-3 px-4">Tutor / PIC</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="list-bookings-tbody" class="divide-y divide-slateui-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== 5. KATALOG & PRICELIST (CRUD) ========== -->
+                <section id="view-catalog" class="hidden page-view fade-in space-y-6">
+                    <div class="card-clean p-6">
+                        <h2 id="cat-form-title" class="font-display font-bold text-base text-navy mb-4">Tambah Paket Workshop</h2>
+                        <form id="catalog-form" onsubmit="handleSaveCatalog(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <input type="hidden" id="cat-id">
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Nama Paket *</label>
+                                <input type="text" id="cat-name" required placeholder="Batik Tulis Pemula" class="input-clean">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Harga / Orang (Rp) *</label>
+                                <input type="number" id="cat-price" required min="1000" step="1000" placeholder="75000" class="input-clean">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Durasi *</label>
+                                <input type="text" id="cat-duration" required placeholder="2 - 3 Jam" class="input-clean">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Deskripsi / Fasilitas *</label>
+                                <input type="text" id="cat-facilities" required placeholder="Kain mori, canting, malam..." class="input-clean">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-4 flex gap-2">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-soft text-white text-xs font-semibold transition">Simpan Paket</button>
+                                <button type="button" id="cat-cancel-btn" onclick="resetCatalogForm()" class="hidden px-4 py-2.5 rounded-xl bg-slateui-100 text-slateui-700 text-xs font-semibold">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- ========== 6. KEUANGAN & OMZET (KHUSUS MANAGER & TIM KREATIF) ========== -->
+                <section id="view-finance" class="hidden page-view fade-in space-y-6">
+                    <!-- Ringkasan Omzet -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div class="card-clean p-4">
+                            <div class="text-[11px] font-semibold text-slateui-500">Omzet Harian</div>
+                            <div id="fin-omzet-daily" class="font-display text-xl font-bold text-navy mt-1">Rp 0</div>
+                        </div>
+                        <div class="card-clean p-4">
+                            <div class="text-[11px] font-semibold text-slateui-500">Omzet Bulanan</div>
+                            <div id="fin-omzet-monthly" class="font-display text-xl font-bold text-navy mt-1">Rp 0</div>
+                        </div>
+                        <div class="card-clean p-4">
+                            <div class="text-[11px] font-semibold text-emerald-600">Total Pemasukan</div>
+                            <div id="fin-income-total" class="font-display text-xl font-bold text-emerald-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="card-clean p-4">
+                            <div class="text-[11px] font-semibold text-rose-600">Total Pengeluaran</div>
+                            <div id="fin-expense-total" class="font-display text-xl font-bold text-rose-700 mt-1">Rp 0</div>
+                        </div>
+                        <div class="card-clean p-4 bg-navy text-white">
+                            <div class="text-[11px] font-semibold text-slateui-300">Saldo Bersih</div>
+                            <div id="fin-balance" class="font-display text-xl font-bold text-white mt-1">Rp 0</div>
+                        </div>
+                    </div>
+
+                    <!-- Form Input Manual -->
+                    <div class="card-clean p-6">
+                        <h2 class="font-display font-bold text-base text-navy mb-4">Catat Pemasukan / Pengeluaran Manual</h2>
+                        <form id="finance-form" onsubmit="handleSaveFinance(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Tanggal *</label>
+                                <input type="date" id="tx-date" required class="input-clean">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Jenis Transaksi *</label>
+                                <select id="tx-type" required class="input-clean font-semibold">
+                                    <option value="Pemasukan">Pemasukan (+)</option>
+                                    <option value="Pengeluaran">Pengeluaran (-)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Kategori *</label>
+                                <select id="tx-category" required class="input-clean">
+                                    <option value="Workshop">Workshop</option>
+                                    <option value="Bahan Batik">Bahan Batik</option>
+                                    <option value="Konsumsi">Konsumsi</option>
+                                    <option value="Operasional">Operasional</option>
+                                    <option value="Fee Tutor">Fee Tutor</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Sumber Dana / Metode *</label>
+                                <select id="tx-method" required class="input-clean">
+                                    <option value="Cash">Cash / Tunai</option>
+                                    <option value="Transfer">Transfer Bank</option>
+                                    <option value="QRIS">QRIS</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Nominal (Rp) *</label>
+                                <input type="number" id="tx-amount" required min="1" placeholder="50000" class="input-clean font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Penanggung Jawab *</label>
+                                <input type="text" id="tx-pic" required class="input-clean">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Keterangan / Untuk Apa *</label>
+                                <input type="text" id="tx-desc" required placeholder="Contoh: Beli malam batik 2 kg di toko alat batik" class="input-clean">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-soft text-white text-xs font-semibold transition">Simpan Transaksi</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Tabel Riwayat -->
+                    <div class="card-clean overflow-hidden">
+                        <div class="p-4 border-b border-slateui-200 flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="font-display font-bold text-base text-navy">Riwayat Buku Kas</h3>
+                            <input type="month" id="tx-filter-month" onchange="renderFinance()" class="input-clean !py-1.5 !text-xs !w-auto font-medium">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs min-w-[780px]">
+                                <thead class="bg-slateui-50 text-slateui-600 border-b border-slateui-200 font-semibold uppercase tracking-wider text-[11px]">
+                                    <tr>
+                                        <th class="py-3 px-4">Tanggal</th>
+                                        <th class="py-3 px-4">Jenis &amp; Kategori</th>
+                                        <th class="py-3 px-4">Keterangan</th>
+                                        <th class="py-3 px-4">Metode</th>
+                                        <th class="py-3 px-4">PIC</th>
+                                        <th class="py-3 px-4 text-right">Nominal</th>
+                                        <th class="py-3 px-4 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="finance-tbody" class="divide-y divide-slateui-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== 7. LAPORAN HARIAN TIM ========== -->
+                <section id="view-team" class="hidden page-view fade-in space-y-6">
+                    <div class="card-clean p-6">
+                        <h2 class="font-display font-bold text-base text-navy mb-4">Input Laporan Kerja Harian</h2>
+                        <form id="team-form" onsubmit="handleSaveTeamReport(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Tanggal *</label>
+                                <input type="date" id="tr-date" required class="input-clean">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Nama / Peran</label>
+                                <input type="text" id="tr-role" readonly class="input-clean bg-slateui-50 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Status Pekerjaan</label>
+                                <select id="tr-status" class="input-clean font-semibold">
+                                    <option value="Selesai">Selesai</option>
+                                    <option value="Dalam Proses">Dalam Proses</option>
+                                    <option value="Butuh Follow-up">Butuh Follow-up</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Aktivitas / Pencapaian Hari Ini *</label>
+                                <textarea id="tr-summary" required rows="3" placeholder="Tuliskan kegiatan yang dikerjakan hari ini..." class="input-clean"></textarea>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-semibold text-slateui-700 mb-1.5">Kendala / Catatan</label>
+                                <textarea id="tr-issues" rows="2" placeholder="Kendala atau catatan tindak lanjut..." class="input-clean"></textarea>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-soft text-white text-xs font-semibold transition">Simpan Laporan</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-clean p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slateui-200 pb-3">
+                            <h3 class="font-display font-bold text-base text-navy">Arsip Laporan Harian Tim</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="date" id="tr-filter-date" onchange="renderTeamReports()" class="input-clean !py-1.5 !text-xs !w-auto">
+                                <select id="tr-filter-role" onchange="renderTeamReports()" class="input-clean !py-1.5 !text-xs !w-auto font-medium">
+                                    <option value="ALL">Semua Anggota</option>
+                                    <option value="Manager">Manager</option>
+                                    <option value="Staff 1">Staff 1</option>
+                                    <option value="Staff 2">Staff 2</option>
+                                    <option value="Tim Kreatif">Tim Kreatif</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="team-reports-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- ========== 8. PUSAT LAPORAN & EXPORT ========== -->
+                <section id="view-reports" class="hidden page-view fade-in space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="card-clean p-6 flex flex-col justify-between gap-5">
+                            <div class="space-y-3">
+                                <div class="w-10 h-10 rounded-xl bg-slateui-100 text-navy flex items-center justify-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+                                <h3 class="font-display font-bold text-base text-navy">Laporan Booking</h3>
+                                <p class="text-xs text-slateui-500">Unduh rekap data booking harian lengkap dengan jam sesi, paket, peserta, dan status.</p>
+                                <input type="date" id="rep-bk-date" class="input-clean !text-xs font-medium">
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="exportBookingsPDF()" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-soft text-white text-xs font-semibold">PDF</button>
+                                <button onclick="exportBookingsCSV()" class="flex-1 py-2.5 rounded-xl bg-slateui-100 hover:bg-slateui-200 text-navy text-xs font-semibold">CSV</button>
+                            </div>
+                        </div>
+
+                        <div class="card-clean p-6 flex flex-col justify-between gap-5">
+                            <div class="space-y-3">
+                                <div class="w-10 h-10 rounded-xl bg-slateui-100 text-navy flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
+                                <h3 class="font-display font-bold text-base text-navy">Laporan Harian Tim</h3>
+                                <p class="text-xs text-slateui-500">Unduh rekap aktivitas, pencapaian, dan kendala harian ke-4 anggota tim.</p>
+                                <input type="date" id="rep-tr-date" class="input-clean !text-xs font-medium">
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="exportTeamPDF()" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-soft text-white text-xs font-semibold">PDF</button>
+                                <button onclick="exportTeamCSV()" class="flex-1 py-2.5 rounded-xl bg-slateui-100 hover:bg-slateui-200 text-navy text-xs font-semibold">CSV</button>
+                            </div>
+                        </div>
+
+                        <!-- EXPORT KEUANGAN: KHUSUS MANAGER & TIM KREATIF -->
+                        <div id="rep-card-finance" class="card-clean p-6 flex flex-col justify-between gap-5">
+                            <div class="space-y-3">
+                                <div class="w-10 h-10 rounded-xl bg-slateui-100 text-navy flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                                <h3 class="font-display font-bold text-base text-navy">Laporan Keuangan</h3>
+                                <p class="text-xs text-slateui-500">Unduh buku kas pemasukan, pengeluaran, dan saldo bersih bulanan (PDF / CSV).</p>
+                                <input type="month" id="rep-fin-month" class="input-clean !text-xs font-medium">
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="exportFinancePDF()" class="flex-1 py-2.5 rounded-xl bg-navy hover:bg-navy-soft text-white text-xs font-semibold">PDF</button>
+                                <button onclick="exportFinanceCSV()" class="flex-1 py-2.5 rounded-xl bg-slateui-100 hover:bg-slateui-200 text-navy text-xs font-semibold">CSV</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL EDIT / RESCHEDULE BOOKING ==================== -->
+    <div id="edit-booking-modal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slateui-200 p-6 space-y-4 fade-in">
+            <div class="flex items-center justify-between border-b border-slateui-200 pb-3">
+                <h3 class="font-display font-bold text-base text-navy">Edit / Reschedule Booking</h3>
+                <button onclick="closeEditModal()" class="text-slateui-400 hover:text-navy"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="edit-booking-form" onsubmit="handleUpdateBooking(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="edit-bk-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slateui-700 mb-1">Tanggal Baru</label>
+                        <input type="date" id="edit-bk-date" required class="input-clean !text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slateui-700 mb-1">Jam Sesi Baru</label>
+                        <select id="edit-bk-session" required class="input-clean !text-xs">
+                            <option value="08:00">08:00 WIB</option>
+                            <option value="09:00">09:00 WIB</option>
+                            <option value="10:00">10:00 WIB</option>
+                            <option value="11:00">11:00 WIB</option>
+                            <option value="12:00">12:00 WIB</option>
+                            <option value="13:00">13:00 WIB</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slateui-700 mb-1">Jumlah Peserta</label>
+                        <input type="number" id="edit-bk-qty" min="1" required class="input-clean !text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slateui-700 mb-1">Status Booking</label>
+                        <select id="edit-bk-status" required class="input-clean !text-xs font-semibold">
+                            <option value="Terjadwal">Terjadwal</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slateui-700 mb-1">Tutor</label>
+                        <input type="text" id="edit-bk-tutor" class="input-clean !text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slateui-700 mb-1">PIC Staf</label>
+                        <input type="text" id="edit-bk-pic" class="input-clean !text-xs">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slateui-200">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slateui-100 text-slateui-700 font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy text-white font-semibold hover:bg-navy-soft">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-[70] bg-navy text-white px-4 py-3 rounded-xl shadow-lg border border-white/10 text-xs font-semibold flex items-center gap-2 fade-in">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Berhasil</span>
+    </div>
+
+    <!-- ==================== FIREBASE & APP SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Konfigurasi Firebase LKP Batik Soendari (Tertanam Langsung)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCD9b7qcJaowuS-FBiYqpvfX0_MMas1BrE",
+            authDomain: "lkp-batik-soendari-57b2b.firebaseapp.com",
+            projectId: "lkp-batik-soendari-57b2b",
+            storageBucket: "lkp-batik-soendari-57b2b.firebasestorage.app",
+            messagingSenderId: "292993734766",
+            appId: "1:292993734766:web:7f665ef8f83b3cf25e2e7f",
+            measurementId: "G-GNXZ9GBM83"
+        };
+
+        // Akun & PIN
+        const USERS_PIN = {
+            'Manager': '1111',
+            'Staff 1': '2222',
+            'Staff 2': '3333',
+            'Tim Kreatif': '4444'
+        };
+
+        const SESSIONS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00'];
+        const MAX_SLOTS = 3;
+
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        const tomorrowDate = new Date(now); tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        const tomorrowStr = tomorrowDate.toISOString().split('T')[0];
+        const thisMonthStr = todayStr.slice(0, 7);
+
+        let activeUser = null;
+        let calYear = now.getFullYear();
+        let calMonth = now.getMonth();
+        let calSelectedDate = todayStr;
+
+        let catalogData = [];
+        let bookingsData = [];
+        let financeData = [];
+        let reportsData = [];
+        let db = null;
+
+        const SEED_CATALOG = [
+            { id: 'cat-1', name: 'Batik Tulis Pemula', price: 75000, duration: '2–3 Jam', facilities: 'Kain mori 40x40cm, canting, malam, pewarna' },
+            { id: 'cat-2', name: 'Batik Cap Kreatif', price: 85000, duration: '2 Jam', facilities: 'Kain mori 50x50cm, canting cap, malam, fiksasi' },
+            { id: 'cat-3', name: 'Ecoprint Totebag', price: 110000, duration: '3 Jam', facilities: 'Totebag katun, daun alami, mordan' }
+        ];
+
+        const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+        const canAccessFinance = () => activeUser === 'Manager' || activeUser === 'Tim Kreatif';
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+
+        // Hitung booking aktif (tidak termasuk yang Dibatalkan) pada tanggal & jam tertentu
+        function getActiveSlotBookings(date, session, excludeId = null) {
+            return bookingsData.filter(b =>
+                b.date === date &&
+                b.session === session &&
+                (b.bookingStatus || 'Terjadwal') !== 'Dibatalkan' &&
+                b.id !== excludeId
+            );
+        }
+
+        // --- INISIALISASI FIREBASE ---
+        function initFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                document.getElementById('db-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+                document.getElementById('db-status-text').textContent = 'Firebase Live';
+                subscribeAll();
+            } catch (err) {
+                console.warn('Offline fallback:', err);
+                document.getElementById('db-status-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+                document.getElementById('db-status-text').textContent = 'Mode Offline';
+                catalogData = [...SEED_CATALOG];
+                renderAll();
+            }
+        }
+
+        function subscribeAll() {
+            onSnapshot(collection(db, 'catalog'), async (snap) => {
+                catalogData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (catalogData.length === 0) {
+                    for (const item of SEED_CATALOG) {
+                        await setDoc(doc(db, 'catalog', item.id), {
+                            name: item.name, price: item.price, duration: item.duration, facilities: item.facilities
+                        });
+                    }
+                    return;
+                }
+                renderAll();
+            }, () => {
+                document.getElementById('db-status-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+                document.getElementById('db-status-text').textContent = 'Cek Rules Firestore';
+            });
+
+            onSnapshot(collection(db, 'bookings'), (snap) => {
+                bookingsData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => `${a.date} ${a.session}`.localeCompare(`${b.date} ${b.session}`));
+                renderAll();
+            });
+
+            onSnapshot(collection(db, 'finance'), (snap) => {
+                financeData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                renderAll();
+            });
+
+            onSnapshot(collection(db, 'reports'), (snap) => {
+                reportsData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                renderAll();
+            });
+        }
+
+        // --- LOGIN / LOGOUT ---
+        window.handleLogin = (e) => {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const pin = document.getElementById('login-pin').value.trim();
+            if (USERS_PIN[role] === pin) {
+                activeUser = role;
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-shell').classList.remove('hidden');
+                document.getElementById('sidebar-user-name').textContent = role;
+                document.getElementById('header-user-name').textContent = role;
+                document.getElementById('bk-pic').value = role;
+                document.getElementById('tx-pic').value = role;
+                document.getElementById('tr-role').value = role;
+                applyRoleAccess();
+                renderAll();
+                showToast(`Selamat datang, ${role}`);
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        };
+
+        window.handleLogout = () => {
+            activeUser = null;
+            document.getElementById('login-pin').value = '';
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            navigateTo('dashboard');
+        };
+
+        function applyRoleAccess() {
+            const allowed = canAccessFinance();
+            document.getElementById('nav-finance').classList.toggle('hidden', !allowed);
+            document.getElementById('rep-card-finance').classList.toggle('hidden', !allowed);
+            document.getElementById('dash-card-omzet-daily').classList.toggle('hidden', !allowed);
+            document.getElementById('dash-card-omzet-monthly').classList.toggle('hidden', !allowed);
+        }
+
+        // --- NAVIGASI ---
+        window.toggleSidebar = (show) => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full', !show);
+            document.getElementById('sidebar-overlay').classList.toggle('hidden', !show);
+        };
+
+        window.navigateTo = (page) => {
+            if (page === 'finance' && !canAccessFinance()) {
+                return showToast('Akses ditolak: Hanya Manager & Tim Kreatif.');
+            }
+            document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${page}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.nav === page;
+                btn.className = isActive
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/10 text-white transition'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slateui-300 hover:bg-white/5 hover:text-white transition';
+            });
+            const titles = {
+                dashboard: 'Dashboard',
+                booking: 'Booking & Kasir',
+                calendar: 'Kalender Jadwal',
+                'list-booking': 'List Jadwal & Booking',
+                catalog: 'Katalog & Pricelist',
+                finance: 'Keuangan & Omzet',
+                team: 'Laporan Harian Tim',
+                reports: 'Pusat Laporan & Export'
+            };
+            document.getElementById('page-title').textContent = titles[page] || '';
+            toggleSidebar(false);
+            lucide.createIcons();
+        };
+
+        // --- 1. DASHBOARD & REMINDER ---
+        function renderDashboard() {
+            document.getElementById('rem-today-date').textContent = todayStr;
+            document.getElementById('rem-tomorrow-date').textContent = tomorrowStr;
+
+            const remToday = bookingsData.filter(b => b.date === todayStr && (b.bookingStatus || 'Terjadwal') !== 'Dibatalkan');
+            const remTomorrow = bookingsData.filter(b => b.date === tomorrowStr && (b.bookingStatus || 'Terjadwal') !== 'Dibatalkan');
+
+            const formatRemList = (list) => list.length ? list.map(b => `
+                <div class="p-2 rounded-lg bg-white border border-slateui-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="font-bold text-navy">${b.session}</span> — <span class="font-semibold">${b.name}</span>
+                        <div class="text-[11px] text-slateui-500">${b.qty} org (${b.category}) • PIC: ${b.pic}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slateui-100 text-navy flex-shrink-0">${b.bookingStatus || 'Terjadwal'}</span>
+                </div>
+            `).join('') : '<div class="text-slateui-400 italic py-1">Tidak ada jadwal workshop.</div>';
+
+            document.getElementById('rem-today-list').innerHTML = formatRemList(remToday);
+            document.getElementById('rem-tomorrow-list').innerHTML = formatRemList(remTomorrow);
+
+            const monthBks = bookingsData.filter(b => (b.date || '').startsWith(thisMonthStr) && (b.bookingStatus || 'Terjadwal') !== 'Dibatalkan');
+            document.getElementById('dash-bk-today').textContent = `${remToday.length} Booking`;
+            document.getElementById('dash-pax-today').textContent = `${remToday.reduce((s, b) => s + Number(b.qty || 0), 0)} peserta`;
+            document.getElementById('dash-bk-month').textContent = `${monthBks.length} Booking`;
+            document.getElementById('dash-pax-month').textContent = `${monthBks.reduce((s, b) => s + Number(b.qty || 0), 0)} peserta`;
+
+            const omzetToday = financeData.filter(t => t.date === todayStr && t.type === 'Pemasukan').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const omzetMonth = financeData.filter(t => (t.date || '').startsWith(thisMonthStr) && t.type === 'Pemasukan').reduce((s, t) => s + Number(t.amount || 0), 0);
+            document.getElementById('dash-omzet-today').textContent = formatRp(omzetToday);
+            document.getElementById('dash-omzet-month').textContent = formatRp(omzetMonth);
+
+            // Sisa slot 6 sesi hari ini
+            document.getElementById('dash-sessions-overview').innerHTML = SESSIONS.map(jam => {
+                const used = getActiveSlotBookings(todayStr, jam).length;
+                const avail = Math.max(0, MAX_SLOTS - used);
+                const full = avail === 0;
+                return `
+                    <button onclick="document.getElementById('bk-date').value='${todayStr}'; document.getElementById('bk-session').value='${jam}'; handleDateOrSessionChange(); navigateTo('booking')"
+                        class="text-left p-3 rounded-xl border transition ${full ? 'bg-rose-50 border-rose-200' : 'bg-slateui-50 border-slateui-200 hover:border-slateui-400'}">
+                        <div class="font-display font-bold text-sm text-navy">${jam} WIB</div>
+                        <div class="mt-1 inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${full ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                            ${full ? 'Penuh (3/3)' : `${avail}/3 Tersedia`}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // Laporan tim terbaru
+            document.getElementById('dash-team-list').innerHTML = reportsData.slice(0, 5).map(r => `
+                <div class="p-3 rounded-xl bg-slateui-50 border border-slateui-200 text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="font-bold text-navy">${r.role}</span>
+                        <span class="text-slateui-500">${r.date}</span>
+                    </div>
+                    <p class="text-slateui-700">${r.summary}</p>
+                </div>
+            `).join('') || '<div class="text-xs text-slateui-400 text-center py-6">Belum ada laporan harian tim.</div>';
+        }
+
+        // --- 2. BOOKING & KASIR ---
+        window.handleDateOrSessionChange = () => {
+            const d = document.getElementById('bk-date').value;
+            const s = document.getElementById('bk-session').value;
+            document.getElementById('bk-walkin-box').classList.toggle('hidden', d !== todayStr);
+
+            const used = getActiveSlotBookings(d, s).length;
+            const avail = Math.max(0, MAX_SLOTS - used);
+            const box = document.getElementById('bk-slot-status');
+            const text = document.getElementById('bk-slot-text');
+            const badge = document.getElementById('bk-slot-badge');
+            const btn = document.getElementById('btn-submit-booking');
+
+            if (avail === 0) {
+                box.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3 text-xs';
+                text.textContent = `Sesi ${s} WIB tanggal ${d} sudah penuh (3/3 slot terisi).`;
+                badge.textContent = 'Penuh (3/3)';
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+                btn.disabled = true;
+            } else {
+                box.className = 'p-3.5 rounded-xl bg-slateui-50 border border-slateui-200 flex items-center justify-between gap-3 text-xs';
+                text.textContent = `Tersedia ${avail} dari 3 slot untuk sesi ${s} WIB tanggal ${d}.`;
+                badge.textContent = `${avail}/3 Tersedia`;
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                btn.disabled = false;
+            }
+        };
+
+        window.updateBookingCalc = () => {
+            const pkg = catalogData.find(p => p.id === document.getElementById('bk-package').value);
+            const qty = parseInt(document.getElementById('bk-qty').value) || 0;
+            const payStatus = document.getElementById('bk-pay-status').value;
+            document.getElementById('bk-dp-wrapper').classList.toggle('hidden', payStatus !== 'DP');
+
+            const isRombongan = qty > 20;
+            document.getElementById('bk-cat-text').innerHTML = isRombongan
+                ? 'Kategori: <strong>Rombongan (&gt;20 org)</strong> • Tim Tutor &amp; PIC Rombongan'
+                : 'Kategori: <strong>Individu (2–20 org)</strong> • 1 Tutor &amp; 1 Staf';
+
+            const price = pkg ? Number(pkg.price) : 0;
+            const total = price * qty;
+            const paid = payStatus === 'Lunas' ? total : Math.min(total, Number(document.getElementById('bk-dp').value) || 0);
+
+            document.getElementById('sum-pkg').textContent = pkg ? pkg.name : '-';
+            document.getElementById('sum-price').textContent = formatRp(price);
+            document.getElementById('sum-qty').textContent = `${qty} orang`;
+            document.getElementById('sum-total').textContent = formatRp(total);
+            document.getElementById('sum-paid').textContent = formatRp(paid);
+            document.getElementById('sum-remain').textContent = formatRp(Math.max(0, total - paid));
+        };
+
+        window.handleSaveBooking = async (e) => {
+            e.preventDefault();
+            const date = document.getElementById('bk-date').value;
+            const session = document.getElementById('bk-session').value;
+
+            if (getActiveSlotBookings(date, session).length >= MAX_SLOTS) {
+                return showToast('Slot penuh! Maksimal 3 booking per sesi jam.');
+            }
+            if (date === todayStr && !document.getElementById('bk-walkin-check').checked) {
+                return showToast('Centang opsi Booking Mendadak / Walk-in untuk hari ini.');
+            }
+            const pkg = catalogData.find(p => p.id === document.getElementById('bk-package').value);
+            if (!pkg) return showToast('Pilih paket workshop.');
+
+            const qty = parseInt(document.getElementById('bk-qty').value) || 0;
+            const total = Number(pkg.price) * qty;
+            const payStatus = document.getElementById('bk-pay-status').value;
+            const paid = payStatus === 'Lunas' ? total : Math.min(total, Number(document.getElementById('bk-dp').value) || 0);
+            const code = 'BS-' + String(bookingsData.length + 1).padStart(3, '0');
+
+            const newBk = {
+                code,
+                name: document.getElementById('bk-name').value.trim(),
+                wa: document.getElementById('bk-wa').value.trim(),
+                packageId: pkg.id,
+                packageName: pkg.name,
+                unitPrice: Number(pkg.price),
+                qty,
+                category: qty > 20 ? 'Rombongan' : 'Individu',
+                date, session, total, paid,
+                payStatus,
+                bookingStatus: 'Terjadwal',
+                method: document.getElementById('bk-method').value,
+                tutor: document.getElementById('bk-tutor').value.trim() || '-',
+                pic: document.getElementById('bk-pic').value.trim() || activeUser,
+                notes: document.getElementById('bk-notes').value.trim(),
+                createdAt: new Date().toISOString()
+            };
+
+            if (db) {
+                await addDoc(collection(db, 'bookings'), newBk);
+                if (paid > 0) {
+                    await addDoc(collection(db, 'finance'), {
+                        date: todayStr, type: 'Pemasukan', category: 'Workshop',
+                        method: newBk.method, amount: paid,
+                        desc: `${payStatus} Booking ${code} - ${newBk.name} (${pkg.name})`,
+                        pic: newBk.pic
+                    });
+                }
+            } else {
+                bookingsData.unshift({ id: 'bk-' + Date.now(), ...newBk });
+                renderAll();
+            }
+
+            showToast(`Booking ${code} berhasil disimpan!`);
+            generateNotaPDF(newBk);
+            e.target.reset();
+            document.getElementById('bk-date').value = todayStr;
+            document.getElementById('bk-pic').value = activeUser;
+            document.getElementById('bk-qty').value = 2;
+            handleDateOrSessionChange();
+            updateBookingCalc();
+        };
+
+        window.generateNotaPDF = (b) => {
+            const { jsPDF } = window.jspdf;
+            const docPdf = new jsPDF({ unit: 'mm', format: 'a5' });
+
+            docPdf.setFillColor(15, 30, 54);
+            docPdf.rect(0, 0, 148, 28, 'F');
+            docPdf.setTextColor(255, 255, 255);
+            docPdf.setFontSize(14); docPdf.setFont(undefined, 'bold');
+            docPdf.text('LKP BATIK SOENDARI', 14, 13);
+            docPdf.setFontSize(9); docPdf.setFont(undefined, 'normal');
+            docPdf.setTextColor(203, 213, 225);
+            docPdf.text('Nota Digital Booking & Kasir Workshop', 14, 20);
+            docPdf.setTextColor(255, 255, 255);
+            docPdf.setFont(undefined, 'bold');
+            docPdf.text(b.code || '-', 134, 13, { align: 'right' });
+
+            let y = 40;
+            const row = (l, v) => {
+                docPdf.setFontSize(9);
+                docPdf.setFont(undefined, 'normal'); docPdf.setTextColor(82, 106, 133); docPdf.text(l, 14, y);
+                docPdf.setFont(undefined, 'bold'); docPdf.setTextColor(15, 30, 54); docPdf.text(String(v), 134, y, { align: 'right' });
+                y += 7;
+            };
+            row('Customer / Instansi', b.name);
+            row('No. Telepon / WA', b.wa);
+            row('Tanggal Workshop', b.date);
+            row('Jam Sesi', `${b.session} WIB`);
+            row('Paket Workshop', b.packageName);
+            row('Kategori / Peserta', `${b.category} (${b.qty} orang)`);
+            row('Harga / Orang', formatRp(b.unitPrice));
+            docPdf.setDrawColor(226, 232, 240); docPdf.line(14, y, 134, y); y += 7;
+            row('TOTAL TAGIHAN', formatRp(b.total));
+            row('Metode / Status', `${b.method} • ${b.payStatus}`);
+            row('Dibayar', formatRp(b.paid));
+            row('Sisa Tagihan', formatRp(Math.max(0, b.total - b.paid)));
+            docPdf.line(14, y, 134, y); y += 7;
+            row('Tutor', b.tutor || '-');
+            row('PIC / Kasir', b.pic || '-');
+
+            docPdf.setFontSize(8); docPdf.setFont(undefined, 'italic'); docPdf.setTextColor(100, 125, 153);
+            docPdf.text('Terima kasih atas kunjungan Anda di LKP Batik Soendari.', 74, 195, { align: 'center' });
+            docPdf.save(`Nota-${b.code || 'BS'}.pdf`);
+        };
+
+        window.downloadNotaById = (id) => {
+            const b = bookingsData.find(x => x.id === id);
+            if (b) generateNotaPDF(b);
+        };
+
+        // --- 3. KALENDER INTERAKTIF ---
+        window.changeCalendarMonth = (delta) => {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        };
+
+        window.selectCalendarDate = (dateStr) => {
+            calSelectedDate = dateStr;
+            renderCalendar();
+        };
+
+        window.quickBookFromCalendar = () => {
+            document.getElementById('bk-date').value = calSelectedDate;
+            handleDateOrSessionChange();
+            navigateTo('booking');
+        };
+
+        function renderCalendar() {
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            document.getElementById('cal-month-label').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+            const firstDay = new Date(calYear, calMonth, 1).getDay();
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            let html = '';
+
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="h-16 sm:h-20 rounded-xl bg-slateui-50/40"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const bks = bookingsData.filter(b => b.date === dStr && (b.bookingStatus || 'Terjadwal') !== 'Dibatalkan');
+                const isSelected = dStr === calSelectedDate;
+                const isToday = dStr === todayStr;
+
+                html += `
+                    <button onclick="selectCalendarDate('${dStr}')"
+                        class="h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl border text-left flex flex-col justify-between transition ${isSelected ? 'bg-navy text-white border-navy' : isToday ? 'bg-slateui-100 border-slateui-400 text-navy' : 'bg-white border-slateui-200 hover:border-slateui-400 text-navy'}">
+                        <span class="text-xs font-bold">${day}</span>
+                        ${bks.length > 0 ? `<span class="inline-block self-start px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-navy text-white'}">${bks.length} booking</span>` : ''}
+                    </button>
+                `;
+            }
+            document.getElementById('calendar-days-grid').innerHTML = html;
+
+            // Detail Panel Kanan
+            document.getElementById('cal-selected-date-label').textContent = calSelectedDate;
+            const dayList = bookingsData.filter(b => b.date === calSelectedDate);
+            document.getElementById('cal-selected-list').innerHTML = dayList.length ? dayList.map(b => {
+                const cancelled = (b.bookingStatus || 'Terjadwal') === 'Dibatalkan';
+                return `
+                    <div class="p-3 rounded-xl border text-xs space-y-1.5 ${cancelled ? 'bg-rose-50/60 border-rose-200 opacity-75' : 'bg-slateui-50 border-slateui-200'}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-navy">${b.session} WIB • ${b.code}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cancelled ? 'bg-rose-100 text-rose-700' : 'bg-white border border-slateui-200 text-navy'}">${b.bookingStatus || 'Terjadwal'}</span>
+                        </div>
+                        <div class="font-bold text-navy">${b.name}</div>
+                        <div class="text-slateui-600">${b.packageName} • ${b.qty} org (${b.category})</div>
+                        <div class="text-[11px] text-slateui-500">Tutor: ${b.tutor} • PIC: ${b.pic}</div>
+                    </div>
+                `;
+            }).join('') : '<div class="text-xs text-slateui-400 text-center py-8">Belum ada booking pada tanggal ini.</div>';
+        }
+
+        // --- 4. LIST JADWAL & BOOKING (FULL CRUD / RESCHEDULE) ---
+        window.renderBookingsList = () => {
+            const dFilter = document.getElementById('list-filter-date').value;
+            const sFilter = document.getElementById('list-filter-status').value;
+            const q = (document.getElementById('list-search').value || '').toLowerCase();
+
+            const list = bookingsData.filter(b => {
+                const st = b.bookingStatus || 'Terjadwal';
+                return (!dFilter || b.date === dFilter) &&
+                    (sFilter === 'ALL' || st === sFilter) &&
+                    `${b.code} ${b.name} ${b.packageName}`.toLowerCase().includes(q);
+            });
+
+            document.getElementById('list-bookings-tbody').innerHTML = list.length ? list.map(b => {
+                const st = b.bookingStatus || 'Terjadwal';
+                const badgeCls = st === 'Dibatalkan' ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : st === 'Selesai' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-slateui-100 text-navy border-slateui-200';
+                return `
+                    <tr class="hover:bg-slateui-50/70">
+                        <td class="py-3.5 px-4"><div class="font-bold text-navy">${b.code}</div><div class="font-medium">${b.name}</div><div class="text-[11px] text-slateui-500">${b.wa}</div></td>
+                        <td class="py-3.5 px-4"><div class="font-semibold text-navy">${b.date}</div><div class="text-[11px] text-slateui-600">${b.session} WIB</div></td>
+                        <td class="py-3.5 px-4"><div class="font-medium">${b.packageName}</div><div class="text-[11px] text-slateui-500">${b.qty} org (${b.category})</div></td>
+                        <td class="py-3.5 px-4"><div class="font-bold text-navy">${formatRp(b.total)}</div><div class="text-[11px] text-slateui-500">${b.payStatus}: ${formatRp(b.paid)}</div></td>
+                        <td class="py-3.5 px-4"><div class="font-medium">${b.tutor}</div><div class="text-[11px] text-slateui-500">PIC: ${b.pic}</div></td>
+                        <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${st}</span></td>
+                        <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="openEditModal('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-slateui-100 hover:bg-slateui-200 text-navy text-[11px] font-semibold">Edit</button>
+                            <button onclick="downloadNotaById('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy hover:bg-navy-soft text-white text-[11px] font-semibold">PDF</button>
+                            <button onclick="deleteBooking('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="7" class="py-10 text-center text-slateui-400">Tidak ada data booking.</td></tr>';
+        };
+
+        window.openEditModal = (id) => {
+            const b = bookingsData.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('edit-bk-id').value = b.id;
+            document.getElementById('edit-bk-date').value = b.date;
+            document.getElementById('edit-bk-session').value = b.session;
+            document.getElementById('edit-bk-qty').value = b.qty;
+            document.getElementById('edit-bk-status').value = b.bookingStatus || 'Terjadwal';
+            document.getElementById('edit-bk-tutor').value = b.tutor || '';
+            document.getElementById('edit-bk-pic').value = b.pic || '';
+            document.getElementById('edit-booking-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeEditModal = () => {
+            document.getElementById('edit-booking-modal').classList.add('hidden');
+        };
+
+        window.handleUpdateBooking = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-bk-id').value;
+            const b = bookingsData.find(x => x.id === id);
+            if (!b) return;
+
+            const newDate = document.getElementById('edit-bk-date').value;
+            const newSession = document.getElementById('edit-bk-session').value;
+            const newStatus = document.getElementById('edit-bk-status').value;
+
+            if (newStatus !== 'Dibatalkan' && getActiveSlotBookings(newDate, newSession, id).length >= MAX_SLOTS) {
+                return showToast('Sesi tujuan sudah penuh (3/3 slot terisi).');
+            }
+
+            const newQty = parseInt(document.getElementById('edit-bk-qty').value) || b.qty;
+            const payload = {
+                date: newDate,
+                session: newSession,
+                qty: newQty,
+                category: newQty > 20 ? 'Rombongan' : 'Individu',
+                total: Number(b.unitPrice || 0) * newQty,
+                bookingStatus: newStatus,
+                tutor: document.getElementById('edit-bk-tutor').value.trim() || '-',
+                pic: document.getElementById('edit-bk-pic').value.trim() || activeUser
+            };
+
+            if (db) await updateDoc(doc(db, 'bookings', id), payload);
+            else { Object.assign(b, payload); renderAll(); }
+            closeEditModal();
+            showToast('Jadwal booking berhasil diperbarui.');
+        };
+
+        window.deleteBooking = async (id) => {
+            if (db) await deleteDoc(doc(db, 'bookings', id));
+            else { bookingsData = bookingsData.filter(b => b.id !== id); renderAll(); }
+            showToast('Booking dihapus.');
+        };
+
+        // --- 5. KATALOG CRUD ---
+        function renderCatalog() {
+            const sel = document.getElementById('bk-package');
+            const prev = sel.value;
+            sel.innerHTML = catalogData.map(p => `<option value="${p.id}">${p.name} — ${formatRp(p.price)} / org</option>`).join('');
+            if (prev && catalogData.some(p => p.id === prev)) sel.value = prev;
+            updateBookingCalc();
+
+            document.getElementById('catalog-grid').innerHTML = catalogData.map(p => `
+                <div class="card-clean p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-slateui-100 text-slateui-600 text-[11px] font-semibold">${p.duration}</span>
+                        <h3 class="font-display text-base font-bold text-navy mt-2">${p.name}</h3>
+                        <div class="font-display text-lg font-bold text-slateui-700 mt-1">${formatRp(p.price)} <span class="text-xs font-normal text-slateui-500">/ org</span></div>
+                        <p class="text-xs text-slateui-500 mt-2">${p.facilities}</p>
+                    </div>
+                    <div class="flex gap-2 pt-3 border-t border-slateui-100">
+                        <button onclick="editCatalog('${p.id}')" class="flex-1 py-2 rounded-lg bg-slateui-100 hover:bg-slateui-200 text-navy text-xs font-semibold">Edit</button>
+                        <button onclick="deleteCatalog('${p.id}')" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.handleSaveCatalog = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('cat-id').value;
+            const data = {
+                name: document.getElementById('cat-name').value.trim(),
+                price: Number(document.getElementById('cat-price').value),
+                duration: document.getElementById('cat-duration').value.trim(),
+                facilities: document.getElementById('cat-facilities').value.trim()
+            };
+            if (db) {
+                if (id) await updateDoc(doc(db, 'catalog', id), data);
+                else await addDoc(collection(db, 'catalog'), data);
+            } else {
+                if (id) { const idx = catalogData.findIndex(x => x.id === id); if (idx > -1) catalogData[idx] = { id, ...data }; }
+                else catalogData.push({ id: 'cat-' + Date.now(), ...data });
+                renderAll();
+            }
+            resetCatalogForm();
+            showToast('Paket katalog disimpan.');
+        };
+
+        window.editCatalog = (id) => {
+            const p = catalogData.find(x => x.id === id); if (!p) return;
+            document.getElementById('cat-id').value = p.id;
+            document.getElementById('cat-name').value = p.name;
+            document.getElementById('cat-price').value = p.price;
+            document.getElementById('cat-duration').value = p.duration;
+            document.getElementById('cat-facilities').value = p.facilities;
+            document.getElementById('cat-form-title').textContent = 'Edit Paket Workshop';
+            document.getElementById('cat-cancel-btn').classList.remove('hidden');
+        };
+
+        window.resetCatalogForm = () => {
+            document.getElementById('catalog-form').reset();
+            document.getElementById('cat-id').value = '';
+            document.getElementById('cat-form-title').textContent = 'Tambah Paket Workshop';
+            document.getElementById('cat-cancel-btn').classList.add('hidden');
+        };
+
+        window.deleteCatalog = async (id) => {
+            if (db) await deleteDoc(doc(db, 'catalog', id));
+            else { catalogData = catalogData.filter(x => x.id !== id); renderAll(); }
+            showToast('Paket dihapus.');
+        };
+
+        // --- 6. KEUANGAN & OMZET ---
+        window.handleSaveFinance = async (e) => {
+            e.preventDefault();
+            const data = {
+                date: document.getElementById('tx-date').value,
+                type: document.getElementById('tx-type').value,
+                category: document.getElementById('tx-category').value,
+                method: document.getElementById('tx-method').value,
+                amount: Number(document.getElementById('tx-amount').value),
+                pic: document.getElementById('tx-pic').value.trim(),
+                desc: document.getElementById('tx-desc').value.trim()
+            };
+            if (db) await addDoc(collection(db, 'finance'), data);
+            else { financeData.unshift({ id: 'tx-' + Date.now(), ...data }); renderAll(); }
+            e.target.reset();
+            document.getElementById('tx-date').value = todayStr;
+            document.getElementById('tx-pic').value = activeUser || '';
+            showToast('Transaksi disimpan ke Buku Kas.');
+        };
+
+        window.deleteFinance = async (id) => {
+            if (db) await deleteDoc(doc(db, 'finance', id));
+            else { financeData = financeData.filter(t => t.id !== id); renderAll(); }
+            showToast('Transaksi dihapus.');
+        };
+
+        window.renderFinance = () => {
+            const m = document.getElementById('tx-filter-month').value;
+            const filtered = financeData.filter(t => !m || (t.date || '').startsWith(m));
+
+            const dailyOmzet = financeData.filter(t => t.date === todayStr && t.type === 'Pemasukan').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const monthlyInc = filtered.filter(t => t.type === 'Pemasukan').reduce((s, t) => s + Number(t.amount || 0), 0);
+            const monthlyExp = filtered.filter(t => t.type === 'Pengeluaran').reduce((s, t) => s + Number(t.amount || 0), 0);
+
+            document.getElementById('fin-omzet-daily').textContent = formatRp(dailyOmzet);
+            document.getElementById('fin-omzet-monthly').textContent = formatRp(monthlyInc);
+            document.getElementById('fin-income-total').textContent = formatRp(monthlyInc);
+            document.getElementById('fin-expense-total').textContent = formatRp(monthlyExp);
+            document.getElementById('fin-balance').textContent = formatRp(monthlyInc - monthlyExp);
+
+            document.getElementById('finance-tbody').innerHTML = filtered.length ? filtered.map(t => `
+                <tr class="hover:bg-slateui-50/70">
+                    <td class="py-3.5 px-4 whitespace-nowrap text-slateui-600">${t.date}</td>
+                    <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.type === 'Pemasukan' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${t.type}</span><div class="text-[11px] text-slateui-500 mt-0.5">${t.category}</div></td>
+                    <td class="py-3.5 px-4 font-medium text-navy">${t.desc}</td>
+                    <td class="py-3.5 px-4 text-slateui-600">${t.method}</td>
+                    <td class="py-3.5 px-4 text-slateui-600">${t.pic}</td>
+                    <td class="py-3.5 px-4 text-right font-bold ${t.type === 'Pemasukan' ? 'text-emerald-700' : 'text-rose-700'}">${t.type === 'Pemasukan' ? '+' : '-'}${formatRp(t.amount)}</td>
+                    <td class="py-3.5 px-4 text-center"><button onclick="deleteFinance('${t.id}')" class="text-rose-600 hover:underline font-semibold">Hapus</button></td>
+                </tr>
+            `).join('') : '<tr><td colspan="7" class="py-10 text-center text-slateui-400">Belum ada transaksi di bulan ini.</td></tr>';
+        };
+
+        // --- 7. LAPORAN HARIAN TIM ---
+        window.handleSaveTeamReport = async (e) => {
+            e.preventDefault();
+            const data = {
+                date: document.getElementById('tr-date').value,
+                role: document.getElementById('tr-role').value,
+                status: document.getElementById('tr-status').value,
+                summary: document.getElementById('tr-summary').value.trim(),
+                issues: document.getElementById('tr-issues').value.trim() || '-'
+            };
+            if (db) await addDoc(collection(db, 'reports'), data);
+            else { reportsData.unshift({ id: 'tr-' + Date.now(), ...data }); renderAll(); }
+            e.target.reset();
+            document.getElementById('tr-date').value = todayStr;
+            document.getElementById('tr-role').value = activeUser || '';
+            showToast('Laporan harian tersimpan.');
+        };
+
+        window.deleteTeamReport = async (id) => {
+            if (db) await deleteDoc(doc(db, 'reports', id));
+            else { reportsData = reportsData.filter(r => r.id !== id); renderAll(); }
+            showToast('Laporan dihapus.');
+        };
+
+        window.renderTeamReports = () => {
+            const d = document.getElementById('tr-filter-date').value;
+            const r = document.getElementById('tr-filter-role').value;
+            const list = reportsData.filter(x => (!d || x.date === d) && (r === 'ALL' || x.role === r));
+            document.getElementById('team-reports-list').innerHTML = list.length ? list.map(x => `
+                <div class="p-4 rounded-xl bg-slateui-50 border border-slateui-200 space-y-2 text-xs">
+                    <div class="flex justify-between items-center border-b border-slateui-200 pb-2">
+                        <div><span class="font-bold text-navy">${x.role}</span> <span class="text-slateui-500 ml-1">${x.date}</span></div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slateui-200 text-navy">${x.status || 'Selesai'}</span>
+                            <button onclick="deleteTeamReport('${x.id}')" class="text-rose-500 hover:text-rose-700 font-semibold">Hapus</button>
+                        </div>
+                    </div>
+                    <div><span class="text-slateui-500 font-semibold block">Aktivitas:</span><p class="text-navy mt-0.5">${x.summary}</p></div>
+                    <div><span class="text-slateui-500 font-semibold block">Kendala / Catatan:</span><p class="text-slateui-700 mt-0.5">${x.issues}</p></div>
+                </div>
+            `).join('') : '<div class="md:col-span-2 text-center py-8 text-xs text-slateui-400">Belum ada laporan harian tim.</div>';
+        };
+
+        // --- 8. EXPORT PDF & CSV ---
+        function downloadCSV(filename, rows) {
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            link.download = filename;
+            link.click();
+        }
+
+        function createNavyPDF(title, subtitle, head, body, filename) {
+            const { jsPDF } = window.jspdf;
+            const docPdf = new jsPDF();
+            docPdf.setFillColor(15, 30, 54);
+            docPdf.rect(0, 0, 210, 24, 'F');
+            docPdf.setTextColor(255, 255, 255);
+            docPdf.setFontSize(13); docPdf.setFont(undefined, 'bold');
+            docPdf.text(title, 14, 11);
+            docPdf.setFontSize(9); docPdf.setFont(undefined, 'normal');
+            docPdf.setTextColor(203, 213, 225);
+            docPdf.text(subtitle, 14, 18);
+            docPdf.autoTable({
+                startY: 32, head: [head], body,
+                styles: { fontSize: 8.5, cellPadding: 3 },
+                headStyles: { fillColor: [15, 30, 54], textColor: 255 },
+                alternateRowStyles: { fillColor: [244, 247, 250] }
+            });
+            docPdf.save(filename);
+        }
+
+        window.exportBookingsPDF = () => {
+            const d = document.getElementById('rep-bk-date').value;
+            const list = bookingsData.filter(b => !d || b.date === d);
+            createNavyPDF('LKP BATIK SOENDARI — Laporan Booking', `Tanggal: ${d || 'Semua'}`,
+                ['Kode', 'Tanggal/Jam', 'Customer', 'Paket', 'Peserta', 'Total', 'Status'],
+                list.map(b => [b.code, `${b.date} ${b.session}`, b.name, b.packageName, `${b.qty} (${b.category})`, formatRp(b.total), b.bookingStatus || 'Terjadwal']),
+                `Laporan-Booking-${d || 'all'}.pdf`);
+        };
+        window.exportBookingsCSV = () => {
+            const d = document.getElementById('rep-bk-date').value;
+            const list = bookingsData.filter(b => !d || b.date === d);
+            downloadCSV(`Laporan-Booking-${d || 'all'}.csv`, [['Kode', 'Tanggal', 'Sesi', 'Customer', 'WA', 'Paket', 'Qty', 'Kategori', 'Total', 'Dibayar', 'Status Bayar', 'Status Booking', 'Tutor', 'PIC'], ...list.map(b => [b.code, b.date, b.session, b.name, b.wa, b.packageName, b.qty, b.category, b.total, b.paid, b.payStatus, b.bookingStatus || 'Terjadwal', b.tutor, b.pic])]);
+        };
+
+        window.exportTeamPDF = () => {
+            const d = document.getElementById('rep-tr-date').value;
+            const list = reportsData.filter(r => !d || r.date === d);
+            createNavyPDF('LKP BATIK SOENDARI — Laporan Harian Tim', `Tanggal: ${d || 'Semua'}`,
+                ['Tanggal', 'Peran', 'Status', 'Aktivitas', 'Kendala'],
+                list.map(r => [r.date, r.role, r.status || 'Selesai', r.summary, r.issues]),
+                `Laporan-Tim-${d || 'all'}.pdf`);
+        };
+        window.exportTeamCSV = () => {
+            const d = document.getElementById('rep-tr-date').value;
+            const list = reportsData.filter(r => !d || r.date === d);
+            downloadCSV(`Laporan-Tim-${d || 'all'}.csv`, [['Tanggal', 'Peran', 'Status', 'Aktivitas', 'Kendala'], ...list.map(r => [r.date, r.role, r.status || 'Selesai', r.summary, r.issues])]);
+        };
+
+        window.exportFinancePDF = () => {
+            if (!canAccessFinance()) return showToast('Akses ditolak.');
+            const m = document.getElementById('rep-fin-month').value;
+            const list = financeData.filter(t => !m || (t.date || '').startsWith(m));
+            createNavyPDF('LKP BATIK SOENDARI — Laporan Keuangan', `Periode: ${m || 'Semua'}`,
+                ['Tanggal', 'Jenis', 'Kategori', 'Metode', 'Keterangan', 'PIC', 'Nominal'],
+                list.map(t => [t.date, t.type, t.category, t.method, t.desc, t.pic, formatRp(t.amount)]),
+                `Laporan-Keuangan-${m || 'all'}.pdf`);
+        };
+        window.exportFinanceCSV = () => {
+            if (!canAccessFinance()) return showToast('Akses ditolak.');
+            const m = document.getElementById('rep-fin-month').value;
+            const list = financeData.filter(t => !m || (t.date || '').startsWith(m));
+            downloadCSV(`Laporan-Keuangan-${m || 'all'}.csv`, [['Tanggal', 'Jenis', 'Kategori', 'Metode', 'Nominal', 'Keterangan', 'PIC'], ...list.map(t => [t.date, t.type, t.category, t.method, t.amount, t.desc, t.pic])]);
+        };
+
+        function renderAll() {
+            renderDashboard();
+            renderCatalog();
+            renderCalendar();
+            renderBookingsList();
+            renderFinance();
+            renderTeamReports();
+            handleDateOrSessionChange();
+            lucide.createIcons();
+        }
+
+        // --- INIT ---
+        window.onload = () => {
+            document.getElementById('header-date').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            ['bk-date', 'tx-date', 'tr-date', 'rep-bk-date', 'rep-tr-date'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = todayStr;
+            });
+            ['tx-filter-month', 'rep-fin-month'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = thisMonthStr;
+            });
+            initFirebase();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>

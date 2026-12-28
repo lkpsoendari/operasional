@@ -6,6 +6,7 @@
   <title>Admin Operasional — LKP Batik Soendari</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
@@ -33,7 +34,6 @@
   <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-navy p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 text-center">
       <div class="flex justify-center mb-4">
-        <!-- Logo: hanya background hitam yang dihilangkan, sudut kanan bawah slate-blue tetap utuh -->
         <svg class="w-16 h-16" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Logo LKP Batik Soendari">
           <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
           <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
@@ -79,11 +79,20 @@
       </div>
 
       <nav class="p-3 space-y-1 flex-1 text-sm">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2">Dashboard</button>
-        <button onclick="switchTab('bookings')" data-tab="bookings" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2">Jadwal &amp; Booking</button>
-        <button onclick="switchTab('catalog')" data-tab="catalog" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2">Katalog Paket (CRUD)</button>
-        <button id="navFinance" onclick="switchTab('finance')" data-tab="finance" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2">Keuangan &amp; Omzet</button>
-        <a href="kasir.html" target="_blank" class="w-full text-left px-4 py-2.5 rounded-xl bg-beige text-navy font-semibold hover:bg-white transition flex items-center justify-between mt-3">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Dashboard</button>
+        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Kalender Jadwal</button>
+        <button onclick="switchTab('bookings')" data-tab="bookings" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Jadwal &amp; Booking</button>
+        <button onclick="switchTab('daily')" data-tab="daily" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Laporan Harian Tim</button>
+
+        <!-- Menu khusus Manager & Tim Kreatif -->
+        <div id="privilegedMenu" class="pt-2 mt-2 border-t border-white/10 space-y-1">
+          <div class="px-4 text-[10px] uppercase tracking-wider text-white/50 mb-1">Akses Manager &amp; Kreatif</div>
+          <button onclick="switchTab('catalog')" data-tab="catalog" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Katalog Paket (CRUD)</button>
+          <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Keuangan &amp; Omzet</button>
+          <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Pusat Laporan &amp; Export</button>
+        </div>
+
+        <a id="linkKasir" href="kasir.html" target="_blank" class="w-full text-left px-4 py-2.5 rounded-xl bg-beige text-navy font-semibold hover:bg-white transition flex items-center justify-between mt-3">
           <span>Buka Halaman Kasir</span><span>↗</span>
         </a>
         <a href="customer.html" target="_blank" class="w-full text-left px-4 py-2.5 rounded-xl border border-white/25 text-white hover:bg-white/10 transition flex items-center justify-between">
@@ -103,16 +112,22 @@
 
     <!-- CONTENT -->
     <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+
       <!-- TAB: DASHBOARD -->
       <section id="tab-dashboard" class="tab-panel space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-2xl font-bold text-navy">Ringkasan Operasional</h2>
-            <p class="text-xs text-slatebg">Data tersinkronisasi real-time dengan Kasir &amp; Katalog Customer.</p>
+            <p class="text-xs text-slatebg">Pengingat otomatis jadwal hari ini &amp; besok (H+1).</p>
           </div>
           <button onclick="sendWAUpdate()" class="bg-[#25D366] hover:bg-[#1EBE5D] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
             Kirim Update Jadwal ke WA
           </button>
+        </div>
+
+        <!-- Reminder Bar -->
+        <div id="reminderBar" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900">
+          Memeriksa jadwal hari ini dan besok...
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -125,8 +140,8 @@
             <div id="statToday" class="text-3xl font-bold text-navy mt-1">0</div>
           </div>
           <div class="bg-white border border-beige-dark rounded-2xl p-5">
-            <div class="text-xs text-slatebg">Total Paket Katalog</div>
-            <div id="statCatalog" class="text-3xl font-bold text-navy mt-1">0</div>
+            <div class="text-xs text-slatebg">Laporan Harian Masuk</div>
+            <div id="statReports" class="text-3xl font-bold text-navy mt-1">0</div>
           </div>
           <div id="statOmzetCard" class="bg-white border border-beige-dark rounded-2xl p-5">
             <div class="text-xs text-slatebg">Total Omzet (Tercatat)</div>
@@ -140,12 +155,42 @@
         </div>
       </section>
 
+      <!-- TAB: KALENDER JADWAL -->
+      <section id="tab-calendar" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-2xl font-bold text-navy">Kalender Jadwal Workshop</h2>
+            <p class="text-xs text-slatebg">Klik tanggal untuk melihat detail jadwal booking di hari tersebut.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-beige-dark hover:bg-beige text-sm">‹</button>
+            <span id="calMonthLabel" class="font-bold text-sm min-w-[140px] text-center"></span>
+            <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-lg bg-white border border-beige-dark hover:bg-beige text-sm">›</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white border border-beige-dark rounded-2xl p-4 shadow-sm">
+            <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slatebg mb-2">
+              <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+            </div>
+            <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div class="bg-white border border-beige-dark rounded-2xl p-5 shadow-sm h-fit">
+            <h3 class="font-bold text-navy text-sm mb-1">Detail Tanggal</h3>
+            <div id="calSelectedDate" class="text-xs text-slatebg mb-4">Pilih tanggal di kalender</div>
+            <div id="calDayList" class="space-y-2 text-xs text-slatebg">Belum ada tanggal dipilih.</div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: JADWAL & BOOKING -->
       <section id="tab-bookings" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-2xl font-bold text-navy">List Jadwal &amp; Booking</h2>
-            <p class="text-xs text-slatebg">Ubah status langsung lewat dropdown. Booking berstatus <b>Selesai</b> tidak akan ikut di laporan Update Jadwal WA.</p>
+            <p class="text-xs text-slatebg">Ubah status langsung lewat dropdown. Booking <b>Selesai</b> tidak masuk ke Update Jadwal WA.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="sendWAUpdate()" class="bg-[#25D366] hover:bg-[#1EBE5D] text-white text-sm font-semibold px-4 py-2 rounded-xl transition">
@@ -178,7 +223,7 @@
                   <th class="px-4 py-3">Tanggal &amp; Sesi</th>
                   <th class="px-4 py-3">Paket</th>
                   <th class="px-4 py-3">Peserta</th>
-                  <th class="px-4 py-3">Total</th>
+                  <th class="px-4 py-3 th-finance">Total</th>
                   <th class="px-4 py-3">Status</th>
                   <th class="px-4 py-3 text-right">Aksi</th>
                 </tr>
@@ -189,18 +234,51 @@
         </div>
       </section>
 
-      <!-- TAB: KATALOG (CRUD) -->
+      <!-- TAB: LAPORAN HARIAN TIM -->
+      <section id="tab-daily" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-navy">Laporan Harian Tim</h2>
+          <p class="text-xs text-slatebg">Semua anggota tim (Manager, Staff 1, Staff 2, Tim Kreatif) wajib mengisi catatan harian di sini.</p>
+        </div>
+
+        <div class="bg-white border border-beige-dark rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Tanggal</label>
+              <input id="repDate" type="date" class="w-full border border-beige-dark rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nama / Peran</label>
+              <input id="repAuthor" type="text" readonly class="w-full bg-beige/50 border border-beige-dark rounded-xl px-3 py-2 text-navy font-semibold" />
+            </div>
+          </div>
+          <div class="text-sm">
+            <label class="block text-xs font-semibold mb-1">Catatan Pekerjaan / Aktivitas Hari Ini</label>
+            <textarea id="repContent" rows="3" placeholder="Tulis progres persiapan workshop, kendala, stok bahan, atau catatan penting..."
+              class="w-full border border-beige-dark rounded-xl px-3 py-2"></textarea>
+          </div>
+          <button onclick="saveDailyReport()" class="bg-navy hover:bg-navy-dark text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+            Simpan Laporan Harian
+          </button>
+        </div>
+
+        <div class="bg-white border border-beige-dark rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-navy text-sm mb-3">Riwayat Laporan Harian</h3>
+          <div id="dailyReportsList" class="space-y-3 text-sm"></div>
+        </div>
+      </section>
+
+      <!-- TAB: KATALOG (CRUD + UPLOAD FILE GAMBAR) -->
       <section id="tab-catalog" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-2xl font-bold text-navy">Kelola Katalog Paket</h2>
-            <p class="text-xs text-slatebg">Perubahan langsung tampil di halaman Customer &amp; Kasir.</p>
+            <p class="text-xs text-slatebg">Upload foto paket langsung dari HP/laptop. Perubahan langsung tampil di Web Customer &amp; Kasir.</p>
           </div>
           <button onclick="openCatalogModal()" class="bg-navy hover:bg-navy-dark text-white text-sm font-semibold px-4 py-2 rounded-xl transition">
             + Tambah Paket
           </button>
         </div>
-
         <div id="catalogList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
@@ -209,11 +287,12 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-2xl font-bold text-navy">Keuangan &amp; Omzet</h2>
-            <p class="text-xs text-slatebg">Akses terbatas untuk <b>Manager</b> &amp; <b>Tim Kreatif</b>.</p>
+            <p class="text-xs text-slatebg">Hanya dapat diakses oleh <b>Manager</b> &amp; <b>Tim Kreatif</b>.</p>
           </div>
-          <button onclick="exportFinanceCSV()" class="bg-navy hover:bg-navy-dark text-white text-sm font-semibold px-4 py-2 rounded-xl transition">
-            Export CSV
-          </button>
+          <div class="flex gap-2">
+            <button onclick="exportFinanceCSV()" class="bg-navy hover:bg-navy-dark text-white text-xs font-semibold px-4 py-2 rounded-xl">Export CSV</button>
+            <button onclick="exportFinancePDF()" class="border border-navy text-navy hover:bg-beige text-xs font-semibold px-4 py-2 rounded-xl">Export PDF</button>
+          </div>
         </div>
 
         <div class="grid sm:grid-cols-3 gap-4">
@@ -222,7 +301,7 @@
             <div id="finTotal" class="text-2xl font-bold text-emerald-700 mt-1">Rp 0</div>
           </div>
           <div class="bg-white border border-beige-dark rounded-2xl p-5">
-            <div class="text-xs text-slatebg">Transaksi Aktif/Selesai</div>
+            <div class="text-xs text-slatebg">Transaksi Valid</div>
             <div id="finCount" class="text-2xl font-bold text-navy mt-1">0</div>
           </div>
           <div class="bg-white border border-beige-dark rounded-2xl p-5">
@@ -249,10 +328,47 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB: PUSAT LAPORAN & EXPORT -->
+      <section id="tab-reports" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-navy">Pusat Laporan &amp; Export</h2>
+          <p class="text-xs text-slatebg">Download semua laporan operasional, keuangan, dan catatan harian tim (PDF &amp; CSV).</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-white border border-beige-dark rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-navy">Laporan Booking &amp; Jadwal</h3>
+            <p class="text-xs text-slatebg">Rekap seluruh pemesanan, tanggal, sesi, peserta, dan status.</p>
+            <div class="flex gap-2">
+              <button onclick="exportBookingsPDF()" class="flex-1 bg-navy text-white text-xs font-semibold py-2 rounded-xl">PDF</button>
+              <button onclick="exportBookingsCSV()" class="flex-1 border border-navy text-navy text-xs font-semibold py-2 rounded-xl">CSV</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-beige-dark rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-navy">Laporan Keuangan &amp; Omzet</h3>
+            <p class="text-xs text-slatebg">Rekap transaksi valid, kode nota, peserta, dan total omzet.</p>
+            <div class="flex gap-2">
+              <button onclick="exportFinancePDF()" class="flex-1 bg-navy text-white text-xs font-semibold py-2 rounded-xl">PDF</button>
+              <button onclick="exportFinanceCSV()" class="flex-1 border border-navy text-navy text-xs font-semibold py-2 rounded-xl">CSV</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-beige-dark rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-navy">Laporan Harian Tim</h3>
+            <p class="text-xs text-slatebg">Rekap catatan kerja harian dari seluruh anggota tim.</p>
+            <div class="flex gap-2">
+              <button onclick="exportDailyPDF()" class="flex-1 bg-navy text-white text-xs font-semibold py-2 rounded-xl">PDF</button>
+              <button onclick="exportDailyCSV()" class="flex-1 border border-navy text-navy text-xs font-semibold py-2 rounded-xl">CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
-  <!-- MODAL KATALOG -->
+  <!-- MODAL KATALOG (UPLOAD FILE GAMBAR) -->
   <div id="catalogModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/70 p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
@@ -278,10 +394,16 @@
             </select>
           </div>
         </div>
+
+        <!-- UPLOAD FILE GAMBAR -->
         <div>
-          <label class="block text-xs font-semibold mb-1">URL Gambar Paket</label>
-          <input id="catImage" type="url" class="w-full border border-beige-dark rounded-xl px-3 py-2" placeholder="https://..." />
+          <label class="block text-xs font-semibold mb-1">Upload Foto Paket (JPG/PNG)</label>
+          <input id="catImageFile" type="file" accept="image/*" onchange="handleImageUpload(event)"
+            class="w-full border border-beige-dark rounded-xl px-3 py-2 text-xs bg-[#FAF8F5]" />
+          <p class="text-[10px] text-slatebg mt-1">Foto otomatis dikompres agar ringan &amp; cepat dimuat di halaman customer.</p>
+          <img id="catImagePreview" src="" alt="Preview" class="hidden mt-2 h-32 w-full object-cover rounded-xl border border-beige-dark" />
         </div>
+
         <div>
           <label class="block text-xs font-semibold mb-1">Deskripsi Singkat</label>
           <textarea id="catDesc" rows="2" class="w-full border border-beige-dark rounded-xl px-3 py-2"></textarea>
@@ -297,7 +419,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeCatalogModal()" class="px-4 py-2 rounded-xl border border-beige-dark text-sm">Batal</button>
-        <button onclick="saveCatalog()" class="px-5 py-2 rounded-xl bg-navy text-white text-sm font-semibold">Simpan</button>
+        <button onclick="saveCatalog()" class="px-5 py-2 rounded-xl bg-navy text-white text-sm font-semibold">Simpan Paket</button>
       </div>
     </div>
   </div>
@@ -329,11 +451,17 @@
     let currentUser = null;
     let bookings = [];
     let catalog = [];
+    let dailyReports = [];
+    let uploadedImageDataURL = "";
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const todayStr = () => new Date().toISOString().split("T")[0];
+    const tomorrowStr = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().split("T")[0]; };
 
-    // Login
+    document.getElementById("repDate").value = todayStr();
+
     window.doLogin = function () {
       const pin = document.getElementById("pinInput").value.trim();
       if (!ROLES[pin]) {
@@ -345,18 +473,25 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("userRoleLabel").textContent = currentUser.name;
-      document.getElementById("navFinance").classList.toggle("hidden", !currentUser.canFinance);
-      document.getElementById("statOmzetCard").classList.toggle("hidden", !currentUser.canFinance);
+      document.getElementById("repAuthor").value = currentUser.name;
+
+      // Pembatasan akses ketat untuk Staff
+      const isPriv = currentUser.canFinance;
+      document.getElementById("privilegedMenu").classList.toggle("hidden", !isPriv);
+      document.getElementById("statOmzetCard").classList.toggle("hidden", !isPriv);
+      document.getElementById("linkKasir").classList.toggle("hidden", !isPriv);
+      document.querySelectorAll(".th-finance").forEach((el) => el.classList.toggle("hidden", !isPriv));
+
       switchTab("dashboard");
       startListeners();
     };
 
-    window.logout = function () {
-      location.reload();
-    };
+    window.logout = () => location.reload();
 
     window.switchTab = function (tab) {
-      if (tab === "finance" && (!currentUser || !currentUser.canFinance)) return;
+      if (["catalog", "finance", "reports"].includes(tab) && (!currentUser || !currentUser.canFinance)) {
+        return alert("Akses ditolak. Menu ini hanya untuk Manager & Tim Kreatif.");
+      }
       document.querySelectorAll(".tab-panel").forEach((el) => el.classList.add("hidden"));
       document.getElementById("tab-" + tab).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -376,27 +511,37 @@
 
       onSnapshot(collection(db, "catalog"), (snap) => {
         catalog = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderAll();
+        renderCatalog();
+      });
+
+      onSnapshot(collection(db, "daily_reports"), (snap) => {
+        dailyReports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        dailyReports.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        renderDailyReports();
+        document.getElementById("statReports").textContent = dailyReports.length;
       });
     }
 
     function renderAll() {
       renderDashboard();
+      renderCalendar();
       renderBookings();
-      renderCatalog();
       renderFinance();
     }
 
     function renderDashboard() {
       const active = bookings.filter((b) => (b.status || "Terjadwal") !== "Selesai" && b.status !== "Dibatalkan");
       const today = active.filter((b) => b.date === todayStr());
+      const tom = active.filter((b) => b.date === tomorrowStr());
       const valid = bookings.filter((b) => b.status !== "Dibatalkan");
       const omzet = valid.reduce((s, b) => s + Number(b.total || 0), 0);
 
       document.getElementById("statActive").textContent = active.length;
       document.getElementById("statToday").textContent = today.length;
-      document.getElementById("statCatalog").textContent = catalog.length;
       document.getElementById("statOmzet").textContent = rp(omzet);
+
+      document.getElementById("reminderBar").innerHTML =
+        `<b>Pengingat Jadwal:</b> Hari ini (<b>${today.length}</b> workshop) • Besok H+1 (<b>${tom.length}</b> workshop).`;
 
       const up = document.getElementById("dashboardUpcoming");
       if (!active.length) {
@@ -405,20 +550,64 @@
       }
       up.innerHTML = active.slice(0, 8).map((b) => `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F5] border border-beige-dark rounded-xl px-4 py-2.5">
-          <div>
-            <b class="text-navy">${b.customerName || "-"}</b>
-            <span class="text-xs text-slatebg"> • ${b.packageName || "-"}</span>
-          </div>
-          <div class="text-xs font-medium text-navy">
-            ${b.date || "-"} | ${b.session || "-"} | ${b.pax || 0} org
-          </div>
+          <div><b class="text-navy">${b.customerName || "-"}</b> <span class="text-xs text-slatebg">• ${b.packageName || "-"}</span></div>
+          <div class="text-xs font-medium text-navy">${b.date || "-"} | ${b.session || "-"} | ${b.pax || 0} org</div>
         </div>
       `).join("");
     }
 
+    // KALENDER
+    window.changeMonth = function (delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    };
+
+    function renderCalendar() {
+      const monthNames = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      document.getElementById("calMonthLabel").textContent = `${monthNames[calMonth]} ${calYear}`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const grid = document.getElementById("calGrid");
+      let html = "";
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const items = bookings.filter((b) => b.date === ds && b.status !== "Dibatalkan");
+        const isToday = ds === todayStr();
+        html += `<button onclick="selectCalDate('${ds}')"
+          class="min-h-[58px] p-1.5 rounded-xl border text-left transition flex flex-col justify-between ${isToday ? "border-navy bg-beige" : "border-beige-dark bg-[#FAF8F5] hover:bg-beige/60"}">
+          <span class="text-xs font-bold ${isToday ? "text-navy" : "text-slatebg"}">${d}</span>
+          ${items.length ? `<span class="text-[10px] font-bold bg-navy text-white rounded-md px-1.5 py-0.5 w-fit">${items.length} jadwal</span>` : ""}
+        </button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    window.selectCalDate = function (ds) {
+      document.getElementById("calSelectedDate").textContent = `Tanggal: ${ds}`;
+      const items = bookings.filter((b) => b.date === ds);
+      const box = document.getElementById("calDayList");
+      if (!items.length) {
+        box.innerHTML = `<div class="text-slatebg">Tidak ada booking di tanggal ini.</div>`;
+        return;
+      }
+      box.innerHTML = items.map((b) => `
+        <div class="bg-[#FAF8F5] border border-beige-dark rounded-xl p-3 space-y-1">
+          <div class="font-bold text-navy">${b.customerName || "-"}</div>
+          <div>${b.session || "-"} • ${b.pax || 0} org</div>
+          <div class="text-slatebg">${b.packageName || "-"}</div>
+          <div class="text-[10px] font-semibold uppercase text-navy">Status: ${b.status || "Terjadwal"}</div>
+        </div>
+      `).join("");
+    };
+
+    // BOOKINGS
     window.renderBookings = function () {
       const q = (document.getElementById("filterBookingSearch").value || "").toLowerCase();
       const st = document.getElementById("filterBookingStatus").value;
+      const isPriv = currentUser && currentUser.canFinance;
       const list = bookings.filter((b) => {
         const matchQ = (b.customerName || "").toLowerCase().includes(q) || (b.notaCode || "").toLowerCase().includes(q);
         const matchSt = st === "all" || (b.status || "Terjadwal") === st;
@@ -430,7 +619,6 @@
         tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slatebg">Belum ada data booking.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = list.map((b) => {
         const status = b.status || "Terjadwal";
         const badgeCls = status === "Selesai" ? "bg-emerald-100 text-emerald-800 border-emerald-200"
@@ -442,35 +630,28 @@
             <td class="px-4 py-3 font-semibold text-navy">${b.customerName || "-"}</td>
             <td class="px-4 py-3 text-xs">${b.date || "-"}<br/><span class="text-slatebg">${b.session || "-"}</span></td>
             <td class="px-4 py-3 text-xs">${b.packageName || "-"}</td>
-            <td class="px-4 py-3 text-xs">${b.pax || 0} org<br/><span class="text-slatebg">${b.category || ""}</span></td>
-            <td class="px-4 py-3 font-semibold text-xs">${rp(b.total)}</td>
+            <td class="px-4 py-3 text-xs">${b.pax || 0} org</td>
+            ${isPriv ? `<td class="px-4 py-3 font-semibold text-xs">${rp(b.total)}</td>` : ""}
             <td class="px-4 py-3">
-              <select onchange="updateBookingStatus('${b.id}', this.value)"
-                class="text-xs font-semibold border rounded-lg px-2 py-1.5 ${badgeCls}">
+              <select onchange="updateBookingStatus('${b.id}', this.value)" class="text-xs font-semibold border rounded-lg px-2 py-1.5 ${badgeCls}">
                 <option value="Terjadwal" ${status === "Terjadwal" ? "selected" : ""}>Terjadwal</option>
                 <option value="Selesai" ${status === "Selesai" ? "selected" : ""}>Selesai</option>
                 <option value="Dibatalkan" ${status === "Dibatalkan" ? "selected" : ""}>Dibatalkan</option>
               </select>
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-              <button onclick="downloadNotaPDF('${b.id}')" class="text-xs bg-navy text-white px-2.5 py-1 rounded-lg hover:bg-navy-dark">PDF</button>
-              <button onclick="deleteBooking('${b.id}')" class="text-xs bg-red-50 text-red-600 px-2.5 py-1 rounded-lg hover:bg-red-100">Hapus</button>
+              ${isPriv ? `<button onclick="downloadNotaPDF('${b.id}')" class="text-xs bg-navy text-white px-2.5 py-1 rounded-lg">PDF</button>
+              <button onclick="deleteBooking('${b.id}')" class="text-xs bg-red-50 text-red-600 px-2.5 py-1 rounded-lg">Hapus</button>` : `<span class="text-[11px] text-slatebg">Terkunci</span>`}
             </td>
           </tr>
         `;
       }).join("");
     };
 
-    window.updateBookingStatus = async function (id, newStatus) {
-      await updateDoc(doc(db, "bookings", id), { status: newStatus });
-    };
+    window.updateBookingStatus = async (id, newStatus) => updateDoc(doc(db, "bookings", id), { status: newStatus });
+    window.deleteBooking = async (id) => { if (confirm("Hapus booking ini?")) await deleteDoc(doc(db, "bookings", id)); };
 
-    window.deleteBooking = async function (id) {
-      if (!confirm("Hapus booking ini?")) return;
-      await deleteDoc(doc(db, "bookings", id));
-    };
-
-    // Laporan WA: hanya booking yang BELUM selesai & BELUM dibatalkan
+    // LAPORAN WA (hanya yang BELUM selesai & BELUM dibatalkan)
     function buildWAText() {
       const active = bookings.filter((b) => (b.status || "Terjadwal") !== "Selesai" && b.status !== "Dibatalkan");
       if (!active.length) return "*UPDATE JADWAL WORKSHOP*\n\nTidak ada jadwal workshop aktif saat ini.";
@@ -479,76 +660,65 @@
       );
       return `*UPDATE JADWAL WORKSHOP*\n\n${lines.join("\n\n")}`;
     }
+    window.sendWAUpdate = () => window.open(`https://wa.me/?text=${encodeURIComponent(buildWAText())}`, "_blank");
+    window.copyWAUpdate = async () => { await navigator.clipboard.writeText(buildWAText()); alert("Teks Update Jadwal Workshop berhasil disalin!"); };
 
-    window.sendWAUpdate = function () {
-      const text = buildWAText();
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    // LAPORAN HARIAN TIM
+    window.saveDailyReport = async function () {
+      const date = document.getElementById("repDate").value;
+      const content = document.getElementById("repContent").value.trim();
+      if (!content) return alert("Tulis isi laporan harian terlebih dahulu.");
+      await addDoc(collection(db, "daily_reports"), {
+        date,
+        author: currentUser.name,
+        content,
+        createdAt: serverTimestamp(),
+      });
+      document.getElementById("repContent").value = "";
+      alert("Laporan harian berhasil disimpan!");
     };
 
-    window.copyWAUpdate = async function () {
-      await navigator.clipboard.writeText(buildWAText());
-      alert("Teks Update Jadwal Workshop berhasil disalin!");
-    };
+    function renderDailyReports() {
+      const box = document.getElementById("dailyReportsList");
+      if (!dailyReports.length) {
+        box.innerHTML = `<div class="text-slatebg text-xs">Belum ada laporan harian masuk.</div>`;
+        return;
+      }
+      box.innerHTML = dailyReports.map((r) => `
+        <div class="bg-[#FAF8F5] border border-beige-dark rounded-xl p-4">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <b class="text-navy">${r.author || "-"}</b>
+            <span class="text-slatebg">${r.date || "-"}</span>
+          </div>
+          <p class="text-sm text-navy/90 whitespace-pre-line">${r.content || ""}</p>
+        </div>
+      `).join("");
+    }
 
-    // Logo PNG via Canvas untuk Nota PDF (hanya background hitam yang hilang, sudut kanan bawah utuh)
-    function createLogoDataURL() {
-      return new Promise((resolve) => {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">
-          <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
-          <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
-          <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
-          <path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/>
-          <path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/>
-          <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
-        </svg>`;
+    // UPLOAD FILE GAMBAR KATALOG (Auto Compress ke DataURL agar ringan di Firestore)
+    window.handleImageUpload = function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = 200; canvas.height = 200;
-          canvas.getContext("2d").drawImage(img, 0, 0);
-          resolve(canvas.toDataURL("image/png"));
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          uploadedImageDataURL = canvas.toDataURL("image/jpeg", 0.72);
+          const prev = document.getElementById("catImagePreview");
+          prev.src = uploadedImageDataURL;
+          prev.classList.remove("hidden");
         };
-        img.src = "data:image/svg+xml;base64," + btoa(svg);
-      });
-    }
-
-    window.downloadNotaPDF = async function (id) {
-      const b = bookings.find((x) => x.id === id);
-      if (!b) return;
-      const { jsPDF } = window.jspdf;
-      const docPdf = new jsPDF();
-      const logoUrl = await createLogoDataURL();
-
-      docPdf.addImage(logoUrl, "PNG", 14, 10, 22, 22);
-      docPdf.setFontSize(16);
-      docPdf.setTextColor(27, 42, 74);
-      docPdf.text("LKP BATIK SOENDARI", 42, 19);
-      docPdf.setFontSize(9);
-      docPdf.setTextColor(92, 111, 132);
-      docPdf.text("Workshop & Eduwisata Batik | Sesi 08:00 - 13:00 WIB", 42, 25);
-
-      docPdf.setDrawColor(232, 222, 200);
-      docPdf.line(14, 36, 196, 36);
-
-      docPdf.setFontSize(11);
-      docPdf.setTextColor(27, 42, 74);
-      docPdf.text(`No. Nota   : ${b.notaCode || "-"}`, 14, 46);
-      docPdf.text(`Customer   : ${b.customerName || "-"}`, 14, 54);
-      docPdf.text(`Tanggal    : ${b.date || "-"}`, 14, 62);
-      docPdf.text(`Sesi / Jam : ${b.session || "-"}`, 14, 70);
-      docPdf.text(`Paket      : ${b.packageName || "-"}`, 14, 78);
-      docPdf.text(`Peserta    : ${b.pax || 0} orang (${b.category || "-"})`, 14, 86);
-      docPdf.text(`Harga/Org  : ${rp(b.unitPrice || 0)}`, 14, 94);
-      docPdf.text(`Status     : ${b.status || "Terjadwal"}`, 14, 102);
-
-      docPdf.setFontSize(14);
-      docPdf.text(`TOTAL : ${rp(b.total || 0)}`, 14, 118);
-
-      const safeFile = (b.notaCode || "NOTA").replace(/[\/\\:*?"<>|]/g, "-");
-      docPdf.save(`${safeFile}.pdf`);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     };
 
-    // CRUD Katalog
     function renderCatalog() {
       const box = document.getElementById("catalogList");
       if (!catalog.length) {
@@ -582,17 +752,18 @@
       document.getElementById("catName").value = item ? (item.name || "") : "";
       document.getElementById("catPrice").value = item ? (item.price || 0) : "";
       document.getElementById("catCategory").value = item ? (item.category || "individu") : "individu";
-      document.getElementById("catImage").value = item ? (item.image || "") : "";
       document.getElementById("catDesc").value = item ? (item.description || "") : "";
       document.getElementById("catIncludes").value = item && Array.isArray(item.includes) ? item.includes.join(", ") : "";
       document.getElementById("catBestSeller").checked = item ? Boolean(item.bestSeller) : false;
+      document.getElementById("catImageFile").value = "";
+      uploadedImageDataURL = item ? (item.image || "") : "";
+      const prev = document.getElementById("catImagePreview");
+      if (uploadedImageDataURL) { prev.src = uploadedImageDataURL; prev.classList.remove("hidden"); }
+      else { prev.classList.add("hidden"); }
       m.classList.remove("hidden"); m.classList.add("flex");
     };
 
-    window.closeCatalogModal = function () {
-      const m = document.getElementById("catalogModal");
-      m.classList.add("hidden"); m.classList.remove("flex");
-    };
+    window.closeCatalogModal = () => { const m = document.getElementById("catalogModal"); m.classList.add("hidden"); m.classList.remove("flex"); };
 
     window.saveCatalog = async function () {
       const id = document.getElementById("catId").value;
@@ -600,7 +771,7 @@
         name: document.getElementById("catName").value.trim(),
         price: Number(document.getElementById("catPrice").value || 0),
         category: document.getElementById("catCategory").value,
-        image: document.getElementById("catImage").value.trim(),
+        image: uploadedImageDataURL || "",
         description: document.getElementById("catDesc").value.trim(),
         includes: document.getElementById("catIncludes").value.split(",").map((s) => s.trim()).filter(Boolean),
         bestSeller: document.getElementById("catBestSeller").checked,
@@ -611,12 +782,9 @@
       closeCatalogModal();
     };
 
-    window.deleteCatalog = async function (id) {
-      if (!confirm("Hapus paket ini dari katalog?")) return;
-      await deleteDoc(doc(db, "catalog", id));
-    };
+    window.deleteCatalog = async (id) => { if (confirm("Hapus paket ini dari katalog?")) await deleteDoc(doc(db, "catalog", id)); };
 
-    // Keuangan
+    // KEUANGAN & EXPORT
     function renderFinance() {
       const valid = bookings.filter((b) => b.status !== "Dibatalkan");
       const total = valid.reduce((s, b) => s + Number(b.total || 0), 0);
@@ -624,7 +792,6 @@
       document.getElementById("finTotal").textContent = rp(total);
       document.getElementById("finCount").textContent = valid.length;
       document.getElementById("finPax").textContent = pax;
-
       document.getElementById("financeTbody").innerHTML = valid.map((b) => `
         <tr>
           <td class="px-4 py-3 text-xs">${b.date || "-"}</td>
@@ -637,15 +804,92 @@
       `).join("");
     }
 
-    window.exportFinanceCSV = function () {
-      const valid = bookings.filter((b) => b.status !== "Dibatalkan");
-      const rows = [["Tanggal", "Kode Nota", "Customer", "Paket", "Peserta", "Total", "Status"]];
-      valid.forEach((b) => rows.push([b.date, b.notaCode, b.customerName, b.packageName, b.pax, b.total, b.status]));
+    function downloadCSV(filename, rows) {
       const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = `laporan-keuangan-lkp-${todayStr()}.csv`;
+      a.download = filename;
       a.click();
+    }
+
+    function createLogoDataURL() {
+      return new Promise((resolve) => {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">
+          <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
+          <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
+        </svg>`;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 200; canvas.height = 200;
+          canvas.getContext("2d").drawImage(img, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.src = "data:image/svg+xml;base64," + btoa(svg);
+      });
+    }
+
+    window.downloadNotaPDF = async function (id) {
+      const b = bookings.find((x) => x.id === id);
+      if (!b) return;
+      const { jsPDF } = window.jspdf;
+      const docPdf = new jsPDF();
+      const logoUrl = await createLogoDataURL();
+      docPdf.addImage(logoUrl, "PNG", 14, 10, 22, 22);
+      docPdf.setFontSize(16); docPdf.setTextColor(27, 42, 74);
+      docPdf.text("LKP BATIK SOENDARI", 42, 19);
+      docPdf.setFontSize(9); docPdf.setTextColor(92, 111, 132);
+      docPdf.text("Workshop & Eduwisata Batik | Sesi 08:00 - 13:00 WIB", 42, 25);
+      docPdf.line(14, 36, 196, 36);
+      docPdf.setFontSize(11); docPdf.setTextColor(27, 42, 74);
+      docPdf.text(`No. Nota   : ${b.notaCode || "-"}`, 14, 46);
+      docPdf.text(`Customer   : ${b.customerName || "-"}`, 14, 54);
+      docPdf.text(`Tanggal    : ${b.date || "-"}`, 14, 62);
+      docPdf.text(`Sesi / Jam : ${b.session || "-"}`, 14, 70);
+      docPdf.text(`Paket      : ${b.packageName || "-"}`, 14, 78);
+      docPdf.text(`Peserta    : ${b.pax || 0} orang`, 14, 86);
+      docPdf.text(`Harga/Org  : ${rp(b.unitPrice || 0)}`, 14, 94);
+      docPdf.text(`Status     : ${b.status || "Terjadwal"}`, 14, 102);
+      docPdf.setFontSize(14);
+      docPdf.text(`TOTAL : ${rp(b.total || 0)}`, 14, 118);
+      docPdf.save(`${(b.notaCode || "NOTA").replace(/[\/\\:*?"<>|]/g, "-")}.pdf`);
+    };
+
+    window.exportBookingsCSV = () => downloadCSV(`booking-lkp-${todayStr()}.csv`, [
+      ["Kode Nota", "Customer", "Tanggal", "Sesi", "Paket", "Peserta", "Status"],
+      ...bookings.map((b) => [b.notaCode, b.customerName, b.date, b.session, b.packageName, b.pax, b.status])
+    ]);
+    window.exportFinanceCSV = () => downloadCSV(`keuangan-lkp-${todayStr()}.csv`, [
+      ["Tanggal", "Kode Nota", "Customer", "Paket", "Peserta", "Total", "Status"],
+      ...bookings.filter((b) => b.status !== "Dibatalkan").map((b) => [b.date, b.notaCode, b.customerName, b.packageName, b.pax, b.total, b.status])
+    ]);
+    window.exportDailyCSV = () => downloadCSV(`laporan-harian-lkp-${todayStr()}.csv`, [
+      ["Tanggal", "Nama/Peran", "Catatan"],
+      ...dailyReports.map((r) => [r.date, r.author, r.content])
+    ]);
+
+    window.exportBookingsPDF = () => {
+      const { jsPDF } = window.jspdf; const p = new jsPDF();
+      p.text("Laporan Booking & Jadwal - LKP Batik Soendari", 14, 16);
+      p.autoTable({ startY: 22, head: [["Nota", "Customer", "Tanggal", "Sesi", "Pax", "Status"]], body: bookings.map((b) => [b.notaCode, b.customerName, b.date, b.session, b.pax, b.status]) });
+      p.save(`booking-lkp-${todayStr()}.pdf`);
+    };
+    window.exportFinancePDF = () => {
+      const { jsPDF } = window.jspdf; const p = new jsPDF();
+      const valid = bookings.filter((b) => b.status !== "Dibatalkan");
+      p.text("Laporan Keuangan & Omzet - LKP Batik Soendari", 14, 16);
+      p.autoTable({ startY: 22, head: [["Tanggal", "Nota", "Customer", "Paket", "Pax", "Total"]], body: valid.map((b) => [b.date, b.notaCode, b.customerName, b.packageName, b.pax, rp(b.total)]) });
+      p.save(`keuangan-lkp-${todayStr()}.pdf`);
+    };
+    window.exportDailyPDF = () => {
+      const { jsPDF } = window.jspdf; const p = new jsPDF();
+      p.text("Laporan Harian Tim - LKP Batik Soendari", 14, 16);
+      p.autoTable({ startY: 22, head: [["Tanggal", "Nama/Peran", "Catatan"]], body: dailyReports.map((r) => [r.date, r.author, r.content]) });
+      p.save(`laporan-harian-lkp-${todayStr()}.pdf`);
     };
   </script>
 </body>

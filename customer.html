@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LKP Batik Soendari — Workshop & Eduwisata Batik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1B2A4A',
+            'navy-dark': '#111B30',
+            beige: '#F5EFE6',
+            'beige-dark': '#E8DEC8',
+            slatebg: '#5C6F84',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F5] text-navy font-sans antialiased">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-beige-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <!-- Logo SVG Bersih Tanpa Background Hitam -->
+        <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo LKP Batik Soendari">
+          <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="font-serif font-bold text-lg text-navy">LKP Batik Soendari</div>
+          <div class="text-[11px] text-slatebg tracking-wide">Workshop &amp; Eduwisata Batik</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-navy/80">
+        <a href="#katalog" class="hover:text-navy transition">Katalog Paket</a>
+        <a href="#alur" class="hover:text-navy transition">Cara Pesan</a>
+        <a href="#snk" class="hover:text-navy transition">Syarat &amp; Ketentuan</a>
+        <a href="#faq" class="hover:text-navy transition">FAQ</a>
+      </nav>
+
+      <a href="#katalog" class="bg-navy hover:bg-navy-dark text-white text-sm font-semibold px-4 py-2 rounded-full transition shadow-sm">
+        Lihat Paket
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative bg-navy text-white overflow-hidden">
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24 relative z-10 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <span class="inline-block bg-white/15 text-beige text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full mb-4">
+          Pengalaman Membatik Autentik
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-5">
+          Belajar &amp; Berkarya Bersama LKP Batik Soendari
+        </h1>
+        <p class="text-white/80 text-base sm:text-lg leading-relaxed mb-7">
+          Pilih media batik favoritmu—mulai dari individu, keluarga, hingga rombongan sekolah atau instansi. Dibimbing langsung oleh tutor berpengalaman dengan hasil karya bisa dibawa pulang.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#katalog" class="bg-beige text-navy hover:bg-white font-semibold px-6 py-3 rounded-full transition">
+            Jelajahi Katalog Paket
+          </a>
+          <button onclick="openGeneralWA()" class="border border-white/40 hover:bg-white/10 text-white font-semibold px-6 py-3 rounded-full transition">
+            Tanya Admin via WA
+          </button>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-6 text-sm text-white/75">
+          <div><strong class="text-white">08:00 – 13:00 WIB</strong><br/>Sesi setiap jam</div>
+          <div><strong class="text-white">3 Slot / Sesi</strong><br/>Reservasi teratur</div>
+          <div><strong class="text-white">2 – 20+ Orang</strong><br/>Individu &amp; Rombongan</div>
+        </div>
+      </div>
+
+      <div class="hidden md:block">
+        <div class="bg-white/10 border border-white/20 rounded-3xl p-4 backdrop-blur-sm">
+          <img
+            src="https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=900&q=80"
+            alt="Workshop membatik"
+            class="rounded-2xl w-full h-[360px] object-cover shadow-lg"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KATALOG PAKET -->
+  <section id="katalog" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Pilihan Media Workshop</span>
+        <h2 class="font-serif text-3xl font-bold text-navy mt-1">Katalog Paket Membatik</h2>
+        <p class="text-slatebg mt-1 text-sm sm:text-base">Klik paket untuk melihat detail fasilitas, pilih sesi, dan pesan langsung via WhatsApp.</p>
+      </div>
+
+      <!-- Search -->
+      <div class="relative w-full md:w-72">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Cari nama paket..."
+          oninput="renderCatalog()"
+          class="w-full bg-white border border-beige-dark rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20"
+        />
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="flex flex-wrap gap-2 mb-8">
+      <button onclick="setFilter('all')" data-filter="all" class="filter-btn bg-navy text-white text-sm font-medium px-4 py-2 rounded-full transition">
+        Semua Paket
+      </button>
+      <button onclick="setFilter('bestseller')" data-filter="bestseller" class="filter-btn bg-white border border-beige-dark text-navy text-sm font-medium px-4 py-2 rounded-full hover:bg-beige transition">
+        Best Seller
+      </button>
+      <button onclick="setFilter('individu')" data-filter="individu" class="filter-btn bg-white border border-beige-dark text-navy text-sm font-medium px-4 py-2 rounded-full hover:bg-beige transition">
+        Individu / Keluarga
+      </button>
+      <button onclick="setFilter('rombongan')" data-filter="rombongan" class="filter-btn bg-white border border-beige-dark text-navy text-sm font-medium px-4 py-2 rounded-full hover:bg-beige transition">
+        Rombongan
+      </button>
+    </div>
+
+    <!-- Status Sinkronisasi -->
+    <div id="catalogStatus" class="hidden text-xs text-slatebg mb-4"></div>
+
+    <!-- Grid Katalog -->
+    <div id="catalogGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- ALUR PEMESANAN -->
+  <section id="alur" class="bg-beige py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Mudah &amp; Cepat</span>
+        <h2 class="font-serif text-3xl font-bold text-navy mt-1">3 Langkah Pesan Workshop</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-beige-dark shadow-sm">
+          <div class="w-10 h-10 rounded-full bg-navy text-white font-bold flex items-center justify-center mb-4">1</div>
+          <h3 class="font-bold text-lg text-navy mb-2">Pilih Paket Media</h3>
+          <p class="text-sm text-slatebg leading-relaxed">Klik kartu paket di katalog untuk melihat detail media, fasilitas yang didapat, dan harga per orang.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-beige-dark shadow-sm">
+          <div class="w-10 h-10 rounded-full bg-navy text-white font-bold flex items-center justify-center mb-4">2</div>
+          <h3 class="font-bold text-lg text-navy mb-2">Tentukan Tanggal &amp; Sesi</h3>
+          <p class="text-sm text-slatebg leading-relaxed">Pilih tanggal kedatangan (maksimal H-1), sesi jam antara 08:00–13:00 WIB, dan jumlah peserta.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-beige-dark shadow-sm">
+          <div class="w-10 h-10 rounded-full bg-navy text-white font-bold flex items-center justify-center mb-4">3</div>
+          <h3 class="font-bold text-lg text-navy mb-2">Konfirmasi via WhatsApp</h3>
+          <p class="text-sm text-slatebg leading-relaxed">Klik <strong>Tanya Ketersediaan</strong> atau <strong>Pesan via WA</strong> untuk konfirmasi slot bersama admin kami.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYARAT & KETENTUAN -->
+  <section id="snk" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <div class="max-w-2xl mb-10">
+      <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Informasi Penting</span>
+      <h2 class="font-serif text-3xl font-bold text-navy mt-1">Syarat &amp; Ketentuan</h2>
+      <p class="text-slatebg text-sm mt-2">Mohon membaca ketentuan berikut sebelum melakukan reservasi workshop di LKP Batik Soendari.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="bg-white border border-beige-dark rounded-2xl p-6">
+        <h3 class="font-bold text-navy mb-3">1. Reservasi &amp; Jadwal Sesi</h3>
+        <ul class="space-y-2 text-sm text-slatebg list-disc pl-5 leading-relaxed">
+          <li>Reservasi disarankan maksimal <strong>H-1</strong> sebelum tanggal kedatangan agar tim dapat menyiapkan alat dan bahan.</li>
+          <li>Pemesanan mendadak (<em>walk-in</em>) tetap dapat dilayani selama slot sesi masih tersedia.</li>
+          <li>Sesi workshop berjalan setiap jam mulai pukul <strong>08:00 – 13:00 WIB</strong> dengan kapasitas <strong>3 slot per sesi</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white border border-beige-dark rounded-2xl p-6">
+        <h3 class="font-bold text-navy mb-3">2. Kategori Peserta &amp; Harga</h3>
+        <ul class="space-y-2 text-sm text-slatebg list-disc pl-5 leading-relaxed">
+          <li>Kategori <strong>Individu</strong> berlaku untuk <strong>2 – 20 orang</strong>.</li>
+          <li>Kategori <strong>Rombongan</strong> berlaku untuk lebih dari <strong>20 orang</strong> (sekolah, kampus, komunitas, atau instansi) untuk penyesuaian tutor dan ruang.</li>
+          <li>Harga yang tertera adalah harga per orang sesuai media paket yang dipilih.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white border border-beige-dark rounded-2xl p-6">
+        <h3 class="font-bold text-navy mb-3">3. Kehadiran &amp; Keterlambatan</h3>
+        <ul class="space-y-2 text-sm text-slatebg list-disc pl-5 leading-relaxed">
+          <li>Peserta diharapkan hadir <strong>10–15 menit</strong> sebelum sesi dimulai untuk registrasi dan pengarahan singkat.</li>
+          <li>Keterlambatan melebihi 30 menit dapat menyesuaikan sisa waktu sesi atau dipindahkan ke sesi berikutnya jika tersedia.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white border border-beige-dark rounded-2xl p-6">
+        <h3 class="font-bold text-navy mb-3">4. Perubahan Jadwal (Reschedule)</h3>
+        <ul class="space-y-2 text-sm text-slatebg list-disc pl-5 leading-relaxed">
+          <li>Perubahan jadwal atau jumlah peserta dapat diinformasikan kepada admin WhatsApp maksimal <strong>H-1</strong>.</li>
+          <li>Seluruh hasil karya batik yang selesai dibuat selama workshop dapat langsung dibawa pulang oleh peserta.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="bg-white border-t border-beige-dark py-16">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Pertanyaan Umum</span>
+        <h2 class="font-serif text-3xl font-bold text-navy mt-1">FAQ (Pertanyaan &amp; Jawaban)</h2>
+      </div>
+
+      <div class="space-y-3">
+        <details class="group bg-[#FAF8F5] border border-beige-dark rounded-2xl p-5" open>
+          <summary class="flex items-center justify-between cursor-pointer font-semibold text-navy">
+            <span>Apakah pemula atau anak-anak bisa ikut workshop?</span>
+            <span class="text-slatebg group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slatebg mt-3 leading-relaxed">
+            Bisa banget! Semua peserta akan dibimbing langkah demi langkah oleh tutor kami dari awal sampai selesai, sehingga cocok untuk pemula, keluarga, maupun pelajar.
+          </p>
+        </details>
+
+        <details class="group bg-[#FAF8F5] border border-beige-dark rounded-2xl p-5">
+          <summary class="flex items-center justify-between cursor-pointer font-semibold text-navy">
+            <span>Apakah alat dan bahan sudah disediakan?</span>
+            <span class="text-slatebg group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slatebg mt-3 leading-relaxed">
+            Sudah lengkap. Seluruh alat membatik, media kain/barang sesuai paket yang dipilih, pewarna, serta bimbingan tutor sudah termasuk dalam biaya paket per orang.
+          </p>
+        </details>
+
+        <details class="group bg-[#FAF8F5] border border-beige-dark rounded-2xl p-5">
+          <summary class="flex items-center justify-between cursor-pointer font-semibold text-navy">
+            <span>Apakah hasil membatik bisa langsung dibawa pulang?</span>
+            <span class="text-slatebg group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slatebg mt-3 leading-relaxed">
+            Ya, hasil karya batik kamu bisa langsung dibawa pulang sebagai kenang-kenangan.
+          </p>
+        </details>
+
+        <details class="group bg-[#FAF8F5] border border-beige-dark rounded-2xl p-5">
+          <summary class="flex items-center justify-between cursor-pointer font-semibold text-navy">
+            <span>Bagaimana cara memastikan slot jadwal masih tersedia?</span>
+            <span class="text-slatebg group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-sm text-slatebg mt-3 leading-relaxed">
+            Pilih paket di katalog, tentukan tanggal &amp; sesi yang diinginkan, lalu klik tombol <strong>Tanya Ketersediaan</strong>. Pesan otomatis akan terbuka di WhatsApp agar admin bisa langsung mengecek slot.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy text-white py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
+        </svg>
+        <div>
+          <div class="font-serif font-bold text-lg">LKP Batik Soendari</div>
+          <div class="text-xs text-white/70">Workshop &amp; Eduwisata Batik • Sesi 08:00 – 13:00 WIB</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-white/70">
+        &copy; 2026 LKP Batik Soendari. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING WHATSAPP -->
+  <button
+    onclick="openGeneralWA()"
+    title="Chat Admin via WhatsApp"
+    class="fixed bottom-5 right-5 z-40 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-sm px-4 py-3 rounded-full shadow-lg flex items-center gap-2 transition"
+  >
+    <span>💬</span>
+    <span class="hidden sm:inline">Chat Admin WA</span>
+  </button>
+
+  <!-- MODAL POP-UP DETAIL PAKET -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-beige-dark">
+      <div class="grid md:grid-cols-2">
+        <!-- Gambar -->
+        <div class="relative bg-beige min-h-[240px]">
+          <img id="modalImg" src="" alt="" class="w-full h-full object-cover" />
+          <span id="modalBadge" class="hidden absolute top-4 left-4 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+            ★ Best Seller
+          </span>
+        </div>
+
+        <!-- Konten Detail -->
+        <div class="p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="modalCat" class="text-[11px] font-bold uppercase tracking-wider text-slatebg"></span>
+              <h3 id="modalTitle" class="font-serif text-2xl font-bold text-navy leading-snug mt-0.5"></h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-beige hover:bg-beige-dark text-navy font-bold flex items-center justify-center shrink-0">
+              ✕
+            </button>
+          </div>
+
+          <div class="mt-3 text-xl font-bold text-navy">
+            <span id="modalPrice"></span>
+            <span class="text-sm font-normal text-slatebg">/ orang</span>
+          </div>
+
+          <p id="modalDesc" class="text-sm text-slatebg mt-3 leading-relaxed"></p>
+
+          <div class="mt-4 bg-[#FAF8F5] border border-beige-dark rounded-xl p-3">
+            <div class="text-xs font-bold text-navy mb-1.5">Fasilitas yang didapat:</div>
+            <ul id="modalIncludes" class="text-xs text-slatebg space-y-1 list-disc pl-4"></ul>
+          </div>
+
+          <!-- Form Pilihan Sesi -->
+          <div class="mt-4 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-navy mb-1">Tanggal</label>
+                <input id="modalDate" type="date" class="w-full border border-beige-dark rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy mb-1">Pilih Sesi (WIB)</label>
+                <select id="modalSession" class="w-full border border-beige-dark rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20">
+                  <option value="08:00 WIB">08:00 WIB</option>
+                  <option value="09:00 WIB">09:00 WIB</option>
+                  <option value="10:00 WIB">10:00 WIB</option>
+                  <option value="11:00 WIB">11:00 WIB</option>
+                  <option value="12:00 WIB">12:00 WIB</option>
+                  <option value="13:00 WIB">13:00 WIB</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-navy mb-1">Jumlah Peserta</label>
+                <input id="modalPax" type="number" min="2" value="2" oninput="updateModalTotal()" class="w-full border border-beige-dark rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20" />
+              </div>
+              <div class="bg-beige rounded-xl px-3 py-2">
+                <div class="text-[11px] text-slatebg">Estimasi Total (<span id="modalGroupType">Individu</span>)</div>
+                <div id="modalTotal" class="font-bold text-navy text-sm"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Tombol Utama WA -->
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="sendWA('tanya')" class="w-full border-2 border-navy text-navy hover:bg-beige font-semibold text-sm py-2.5 px-3 rounded-xl transition">
+              Tanya Ketersediaan
+            </button>
+            <button onclick="sendWA('pesan')" class="w-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-sm py-2.5 px-3 rounded-xl transition shadow-sm">
+              Pesan via WA
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT & FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // GANTI dengan nomor WhatsApp admin aktif (format 628...)
+    const NOMOR_WA_ADMIN = "6281234567890";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCD9b7qcJaowuS-FBiYqpvfX0_MMas1BrE",
+      authDomain: "lkp-batik-soendari-57b2b.firebaseapp.com",
+      projectId: "lkp-batik-soendari-57b2b",
+      storageBucket: "lkp-batik-soendari-57b2b.firebasestorage.app",
+      messagingSenderId: "292993734766",
+      appId: "1:292993734766:web:7f665ef8f83b3cf25e2e7f",
+      measurementId: "G-GNXZ9GBM83"
+    };
+
+    // Data awal sementara (otomatis terganti jika koleksi 'catalog' di Firebase sudah diisi)
+    const fallbackCatalog = [
+      {
+        id: "demo-1",
+        name: "Paket Batik Sapu Tangan",
+        price: 35000,
+        category: "individu",
+        bestSeller: true,
+        image: "https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=800&q=80",
+        description: "Cocok untuk pemula, anak-anak, dan keluarga yang ingin mengenal dasar teknik membatik dengan media praktis.",
+        includes: ["Kain sapu tangan siap pakai", "Canting, malam & pewarna", "Bimbingan tutor", "Hasil karya dibawa pulang"]
+      },
+      {
+        id: "demo-2",
+        name: "Paket Batik Tote Bag",
+        price: 55000,
+        category: "individu",
+        bestSeller: true,
+        image: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=800&q=80",
+        description: "Berkreasi membatik langsung di atas tote bag kanvas yang fungsional dan stylish untuk dipakai sehari-hari.",
+        includes: ["Tote bag kanvas", "Alat & bahan membatik lengkap", "Bimbingan tutor", "Hasil karya dibawa pulang"]
+      },
+      {
+        id: "demo-3",
+        name: "Paket Rombongan Eduwisata",
+        price: 45000,
+        category: "rombongan",
+        bestSeller: false,
+        image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+        description: "Dirancang khusus untuk rombongan sekolah, kampus, komunitas, atau instansi (>20 peserta) dengan pendampingan tutor.",
+        includes: ["Media batik pilihan", "Alat & bahan lengkap", "Pendampingan tutor rombongan", "Hasil karya dibawa pulang"]
+      }
+    ];
+
+    let catalogData = [...fallbackCatalog];
+    let currentFilter = "all";
+    let selectedPkg = null;
+
+    const formatRupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    // Set default tanggal ke besok (H+1)
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById("modalDate").value = tomorrow.toISOString().split("T")[0];
+
+    // Ambil data katalog dari Firestore (jika tersedia)
+    async function loadCatalogFromFirebase() {
+      const statusEl = document.getElementById("catalogStatus");
+      try {
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const snap = await getDocs(collection(db, "catalog"));
+        if (!snap.empty) {
+          catalogData = snap.docs.map((doc) => {
+            const d = doc.data();
+            return {
+              id: doc.id,
+              name: d.name || d.nama || "Paket Workshop",
+              price: Number(d.price ?? d.harga ?? 0),
+              category: (d.category || d.kategori || "individu").toLowerCase(),
+              bestSeller: Boolean(d.bestSeller ?? d.bestseller ?? false),
+              image: d.image || d.gambar || "https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=800&q=80",
+              description: d.description || d.deskripsi || "Pengalaman membatik seru dengan bimbingan langsung dari tutor LKP Batik Soendari.",
+              includes: Array.isArray(d.includes) ? d.includes : ["Media batik sesuai paket", "Alat & bahan lengkap", "Bimbingan tutor", "Hasil karya dibawa pulang"]
+            };
+          });
+          statusEl.textContent = "Katalog tersinkronisasi langsung dari database LKP Batik Soendari.";
+          statusEl.classList.remove("hidden");
+        }
+      } catch (e) {
+        console.warn("Menggunakan katalog sementara:", e.message);
+      }
+      renderCatalog();
+    }
+
+    window.setFilter = function (filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? "filter-btn bg-navy text-white text-sm font-medium px-4 py-2 rounded-full transition"
+          : "filter-btn bg-white border border-beige-dark text-navy text-sm font-medium px-4 py-2 rounded-full hover:bg-beige transition";
+      });
+      renderCatalog();
+    };
+
+    window.renderCatalog = function () {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase();
+      const grid = document.getElementById("catalogGrid");
+
+      const items = catalogData.filter((item) => {
+        const matchText = item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q);
+        const matchFilter =
+          currentFilter === "all" ||
+          (currentFilter === "bestseller" && item.bestSeller) ||
+          (currentFilter !== "bestseller" && item.category === currentFilter);
+        return matchText && matchFilter;
+      });
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white border border-beige-dark rounded-2xl text-slatebg text-sm">Paket tidak ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((item) => `
+        <article
+          onclick="openModal('${item.id}')"
+          class="group bg-white border border-beige-dark rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col"
+        >
+          <div class="relative h-52 bg-beige overflow-hidden">
+            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${item.bestSeller ? `<span class="absolute top-3 left-3 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">★ Best Seller</span>` : ""}
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slatebg">${item.category === "rombongan" ? "Rombongan (>20 orang)" : "Individu / Keluarga"}</span>
+            <h3 class="font-serif text-xl font-bold text-navy mt-1">${item.name}</h3>
+            <p class="text-sm text-slatebg mt-2 line-clamp-2 flex-1">${item.description}</p>
+            <div class="mt-4 pt-4 border-t border-beige flex items-center justify-between">
+              <div>
+                <span class="font-bold text-lg text-navy">${formatRupiah(item.price)}</span>
+                <span class="text-xs text-slatebg">/ orang</span>
+              </div>
+              <span class="text-xs font-semibold text-navy bg-beige group-hover:bg-navy group-hover:text-white px-3 py-1.5 rounded-full transition">
+                Lihat Detail →
+              </span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    };
+
+    window.openModal = function (id) {
+      selectedPkg = catalogData.find((x) => x.id === id);
+      if (!selectedPkg) return;
+
+      document.getElementById("modalImg").src = selectedPkg.image;
+      document.getElementById("modalImg").alt = selectedPkg.name;
+      document.getElementById("modalBadge").classList.toggle("hidden", !selectedPkg.bestSeller);
+      document.getElementById("modalCat").textContent = selectedPkg.category === "rombongan" ? "Rombongan (>20 orang)" : "Individu / Keluarga";
+      document.getElementById("modalTitle").textContent = selectedPkg.name;
+      document.getElementById("modalPrice").textContent = formatRupiah(selectedPkg.price);
+      document.getElementById("modalDesc").textContent = selectedPkg.description;
+      document.getElementById("modalIncludes").innerHTML = selectedPkg.includes.map((f) => `<li>${f}</li>`).join("");
+
+      updateModalTotal();
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    };
+
+    window.closeModal = function () {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    };
+
+    window.updateModalTotal = function () {
+      if (!selectedPkg) return;
+      const pax = Math.max(1, Number(document.getElementById("modalPax").value || 1));
+      const kategori = pax > 20 ? "Rombongan" : "Individu";
+      document.getElementById("modalGroupType").textContent = kategori;
+      document.getElementById("modalTotal").textContent = formatRupiah(pax * selectedPkg.price);
+    };
+
+    window.sendWA = function (mode) {
+      if (!selectedPkg) return;
+      const tanggal = document.getElementById("modalDate").value || "-";
+      const sesi = document.getElementById("modalSession").value || "-";
+      const pax = Math.max(1, Number(document.getElementById("modalPax").value || 1));
+      const kategori = pax > 20 ? "Rombongan" : "Individu";
+      const total = formatRupiah(pax * selectedPkg.price);
+
+      const header = mode === "tanya"
+        ? "Halo Admin LKP Batik Soendari, saya mau *tanya ketersediaan slot* untuk workshop berikut:"
+        : "Halo Admin LKP Batik Soendari, saya mau *pesan workshop* dengan detail berikut:";
+
+      const text = [
+        header,
+        "",
+        `• Paket: ${selectedPkg.name}`,
+        `• Harga: ${formatRupiah(selectedPkg.price)} / orang`,
+        `• Tanggal: ${tanggal}`,
+        `• Sesi: ${sesi}`,
+        `• Peserta: ${pax} orang (${kategori})`,
+        `• Estimasi Total: ${total}`,
+        "",
+        "Mohon informasinya ya, terima kasih."
+      ].join("\n");
+
+      window.open(`https://wa.me/${NOMOR_WA_ADMIN}?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    window.openGeneralWA = function () {
+      const text = "Halo Admin LKP Batik Soendari, saya ingin bertanya tentang paket workshop membatik.";
+      window.open(`https://wa.me/${NOMOR_WA_ADMIN}?text=${encodeURIComponent(text)}`, "_blank");
+    };
+
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") closeModal();
+    });
+
+    loadCatalogFromFirebase();
+  </script>
+</body>
+</html>

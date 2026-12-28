@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir &amp; Booking — LKP Batik Soendari</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1B2A4A',
+            'navy-dark': '#111B30',
+            beige: '#F5EFE6',
+            'beige-dark': '#E8DEC8',
+            slatebg: '#5C6F84',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#FAF8F5] text-navy font-sans antialiased">
+
+  <header class="bg-navy text-white">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Logo utuh (hanya bg hitam yang dihilangkan) -->
+        <svg class="w-10 h-10 shrink-0 rounded-lg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
+          <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
+        </svg>
+        <div>
+          <h1 class="font-serif font-bold text-lg leading-tight">Kasir &amp; Booking Workshop</h1>
+          <p class="text-[11px] text-white/75">LKP Batik Soendari • Sinkronisasi Otomatis ke Admin</p>
+        </div>
+      </div>
+      <a href="index.html" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-2 rounded-lg transition">
+        ← Dashboard Admin
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-6">
+    <!-- FORM KASIR -->
+    <div class="md:col-span-2 bg-white border border-beige-dark rounded-3xl p-6 shadow-sm space-y-4">
+      <h2 class="font-serif text-xl font-bold text-navy">Input Transaksi Baru</h2>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nama Customer / Pemesan</label>
+        <input id="custName" type="text" oninput="updatePreview()" placeholder="Contoh: Budi Santoso"
+          class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">No. WhatsApp (opsional)</label>
+        <input id="custPhone" type="tel" placeholder="08..."
+          class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Pilih Paket Media</label>
+        <select id="pkgSelect" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm">
+          <option value="">Memuat katalog dari Firebase...</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tanggal Workshop</label>
+          <input id="wsDate" type="date" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Sesi / Jam</label>
+          <select id="wsSession" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm">
+            <option value="08:00 WIB">08:00 WIB</option>
+            <option value="09:00 WIB">09:00 WIB</option>
+            <option value="10:00 WIB">10:00 WIB</option>
+            <option value="11:00 WIB">11:00 WIB</option>
+            <option value="12:00 WIB">12:00 WIB</option>
+            <option value="13:00 WIB">13:00 WIB</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Jumlah Peserta</label>
+          <input id="wsPax" type="number" min="1" value="2" oninput="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Status Awal</label>
+          <select id="wsStatus" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm">
+            <option value="Terjadwal">Terjadwal</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="submitTransaction()" id="btnSubmit"
+        class="w-full bg-navy hover:bg-navy-dark text-white font-semibold py-3 rounded-xl transition shadow-sm">
+        Simpan Transaksi &amp; Unduh Nota PDF
+      </button>
+    </div>
+
+    <!-- RINGKASAN NOTA -->
+    <div class="bg-beige border border-beige-dark rounded-3xl p-6 space-y-4 h-fit">
+      <h3 class="font-bold text-navy">Ringkasan Nota</h3>
+      <div class="text-xs space-y-2 text-navy/90">
+        <div><span class="text-slatebg block">Kode Nota Otomatis</span><b id="prevNota" class="font-mono">-</b></div>
+        <div><span class="text-slatebg block">Kategori Peserta</span><b id="prevCat">Individu</b></div>
+        <div><span class="text-slatebg block">Harga / orang</span><b id="prevUnit">Rp 0</b></div>
+        <div class="pt-3 border-t border-beige-dark">
+          <span class="text-slatebg block">Total Pembayaran</span>
+          <b id="prevTotal" class="text-2xl text-navy">Rp 0</b>
+        </div>
+      </div>
+      <div id="syncToast" class="hidden text-xs bg-emerald-100 text-emerald-800 rounded-xl p-3 font-medium">
+        Transaksi berhasil disimpan &amp; otomatis masuk ke Dashboard Admin!
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCD9b7qcJaowuS-FBiYqpvfX0_MMas1BrE",
+      authDomain: "lkp-batik-soendari-57b2b.firebaseapp.com",
+      projectId: "lkp-batik-soendari-57b2b",
+      storageBucket: "lkp-batik-soendari-57b2b.firebasestorage.app",
+      messagingSenderId: "292993734766",
+      appId: "1:292993734766:web:7f665ef8f83b3cf25e2e7f",
+      measurementId: "G-GNXZ9GBM83"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let catalog = [];
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    document.getElementById("wsDate").value = d.toISOString().split("T")[0];
+
+    let randCode = Math.floor(1000 + Math.random() * 9000);
+
+    function makeNotaCode(name, date) {
+      const cleanName = (name || "Cust").trim().replace(/[^a-zA-Z0-9\s]/g, "").replace(/\s+/g, "").slice(0, 16) || "Cust";
+      const cleanDate = (date || "").replace(/-/g, "") || "TGL";
+      return `NOTA-${cleanName}-${cleanDate}/${randCode}`;
+    }
+
+    async function loadCatalog() {
+      const sel = document.getElementById("pkgSelect");
+      const snap = await getDocs(collection(db, "catalog"));
+      catalog = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      if (!catalog.length) {
+        sel.innerHTML = `<option value="">Katalog kosong — tambahkan dulu di Admin</option>`;
+        return;
+      }
+      sel.innerHTML = catalog.map((c) => `<option value="${c.id}">${c.name} — ${rp(c.price)} / org</option>`).join("");
+      updatePreview();
+    }
+
+    window.updatePreview = function () {
+      const name = document.getElementById("custName").value;
+      const date = document.getElementById("wsDate").value;
+      const pax = Math.max(1, Number(document.getElementById("wsPax").value || 1));
+      const pkg = catalog.find((x) => x.id === document.getElementById("pkgSelect").value);
+      const unit = pkg ? Number(pkg.price || 0) : 0;
+
+      document.getElementById("prevNota").textContent = makeNotaCode(name, date);
+      document.getElementById("prevCat").textContent = pax > 20 ? "Rombongan" : "Individu";
+      document.getElementById("prevUnit").textContent = rp(unit);
+      document.getElementById("prevTotal").textContent = rp(unit * pax);
+    };
+
+    function createLogoDataURL() {
+      return new Promise((resolve) => {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">
+          <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
+          <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/>
+          <path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/>
+          <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
+        </svg>`;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 200; canvas.height = 200;
+          canvas.getContext("2d").drawImage(img, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.src = "data:image/svg+xml;base64," + btoa(svg);
+      });
+    }
+
+    async function downloadPDF(data) {
+      const { jsPDF } = window.jspdf;
+      const docPdf = new jsPDF();
+      const logoUrl = await createLogoDataURL();
+
+      docPdf.addImage(logoUrl, "PNG", 14, 10, 22, 22);
+      docPdf.setFontSize(16);
+      docPdf.setTextColor(27, 42, 74);
+      docPdf.text("LKP BATIK SOENDARI", 42, 19);
+      docPdf.setFontSize(9);
+      docPdf.setTextColor(92, 111, 132);
+      docPdf.text("Workshop & Eduwisata Batik | Sesi 08:00 - 13:00 WIB", 42, 25);
+
+      docPdf.setDrawColor(232, 222, 200);
+      docPdf.line(14, 36, 196, 36);
+
+      docPdf.setFontSize(11);
+      docPdf.setTextColor(27, 42, 74);
+      docPdf.text(`No. Nota   : ${data.notaCode}`, 14, 46);
+      docPdf.text(`Customer   : ${data.customerName}`, 14, 54);
+      docPdf.text(`Tanggal    : ${data.date}`, 14, 62);
+      docPdf.text(`Sesi / Jam : ${data.session}`, 14, 70);
+      docPdf.text(`Paket      : ${data.packageName}`, 14, 78);
+      docPdf.text(`Peserta    : ${data.pax} orang (${data.category})`, 14, 86);
+      docPdf.text(`Harga/Org  : ${rp(data.unitPrice)}`, 14, 94);
+      docPdf.text(`Status     : ${data.status}`, 14, 102);
+
+      docPdf.setFontSize(14);
+      docPdf.text(`TOTAL : ${rp(data.total)}`, 14, 118);
+
+      const safeFile = data.notaCode.replace(/[\/\\:*?"<>|]/g, "-");
+      docPdf.save(`${safeFile}.pdf`);
+    }
+
+    window.submitTransaction = async function () {
+      const customerName = document.getElementById("custName").value.trim();
+      const pkg = catalog.find((x) => x.id === document.getElementById("pkgSelect").value);
+      const date = document.getElementById("wsDate").value;
+      const session = document.getElementById("wsSession").value;
+      const pax = Math.max(1, Number(document.getElementById("wsPax").value || 1));
+      const status = document.getElementById("wsStatus").value;
+
+      if (!customerName) return alert("Nama customer wajib diisi.");
+      if (!pkg) return alert("Pilih paket terlebih dahulu.");
+
+      const unitPrice = Number(pkg.price || 0);
+      const payload = {
+        notaCode: makeNotaCode(customerName, date),
+        customerName,
+        phone: document.getElementById("custPhone").value.trim(),
+        packageId: pkg.id,
+        packageName: pkg.name,
+        unitPrice,
+        pax,
+        category: pax > 20 ? "Rombongan" : "Individu",
+        total: unitPrice * pax,
+        date,
+        session,
+        status,
+        createdAt: serverTimestamp(),
+      };
+
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        await addDoc(collection(db, "bookings"), payload);
+        await downloadPDF(payload);
+        document.getElementById("syncToast").classList.remove("hidden");
+        document.getElementById("custName").value = "";
+        document.getElementById("custPhone").value = "";
+        randCode = Math.floor(1000 + Math.random() * 9000);
+        updatePreview();
+      } catch (e) {
+        alert("Gagal menyimpan: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Transaksi & Unduh Nota PDF";
+      }
+    };
+
+    loadCatalog();
+  </script>
+</body>
+</html>

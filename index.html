@@ -84,7 +84,7 @@
           <div class="px-4 text-[10px] uppercase tracking-wider text-white/50 mb-1">Akses Manager &amp; Kreatif</div>
           <button onclick="switchTab('catalog')" data-tab="catalog" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Katalog Paket (CRUD)</button>
           <button onclick="switchTab('flow')" data-tab="flow" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Alur Customer (CRUD)</button>
-          <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Keuangan &amp; Omzet</button>
+          <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Keuangan &amp; Transaksi</button>
           <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 transition">Pusat Laporan &amp; Arsip</button>
         </div>
 
@@ -139,7 +139,7 @@
             <div id="statReports" class="text-3xl font-bold text-navy mt-1">0</div>
           </div>
           <div id="statOmzetCard" class="bg-white border border-beige-dark rounded-2xl p-5">
-            <div class="text-xs text-slatebg">Total Omzet (Tercatat)</div>
+            <div class="text-xs text-slatebg">Saldo Bersih Keuangan</div>
             <div id="statOmzet" class="text-2xl font-bold text-emerald-700 mt-2">Rp 0</div>
           </div>
         </div>
@@ -180,7 +180,7 @@
         </div>
       </section>
 
-      <!-- TAB: JADWAL & BOOKING (Staff bisa update status, upload foto karya, & WA Cust) -->
+      <!-- TAB: JADWAL & BOOKING -->
       <section id="tab-bookings" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -266,14 +266,13 @@
         </div>
       </section>
 
-      <!-- TAB: KATALOG (STICKY HEADER + 4 CARD PER BARIS + MULTI LABEL) -->
+      <!-- TAB: KATALOG (STICKY HEADER + FOTO 1:1 + 5 KARTU/BARIS + PROMO) -->
       <section id="tab-catalog" class="tab-panel hidden">
-        <!-- Header Sticky: Judul, Tambah Paket, Search & Filter tidak ikut bergulir -->
         <div class="sticky top-0 z-20 bg-[#FAF8F5]/95 backdrop-blur border-b border-beige-dark pb-4 pt-1 mb-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-serif text-2xl font-bold text-navy">Kelola Katalog Paket</h2>
-              <p class="text-xs text-slatebg">1 baris 4 kartu • Multi-foto &amp; multi-label sinkron ke Customer &amp; Kasir.</p>
+              <p class="text-xs text-slatebg">Foto rasio 1:1 • 1 baris hingga 5 kartu • Kategori Promo tersedia.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="importOfficialPricelist()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
@@ -292,6 +291,7 @@
 
           <div class="flex flex-wrap gap-1.5" id="catalogFilterBar">
             <button onclick="setCatFilter('all')" data-cf="all" class="cf-btn bg-navy text-white text-xs font-semibold px-3 py-1.5 rounded-full">Semua</button>
+            <button onclick="setCatFilter('promo')" data-cf="promo" class="cf-btn bg-white border border-red-300 text-red-600 text-xs font-semibold px-3 py-1.5 rounded-full">Promo</button>
             <button onclick="setCatFilter('batik-tulis')" data-cf="batik-tulis" class="cf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full">Batik Tulis</button>
             <button onclick="setCatFilter('batik-cap')" data-cf="batik-cap" class="cf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full">Batik Cap</button>
             <button onclick="setCatFilter('tour-gallery')" data-cf="tour-gallery" class="cf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full">Tour Gallery</button>
@@ -303,10 +303,10 @@
           </div>
         </div>
 
-        <div id="catalogList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        <div id="catalogList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"></div>
       </section>
 
-      <!-- TAB: ALUR CUSTOMER (CRUD KHUSUS MANAGER & KREATIF) -->
+      <!-- TAB: ALUR CUSTOMER -->
       <section id="tab-flow" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -318,43 +318,110 @@
         <div id="flowList" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
 
-      <!-- TAB: KEUANGAN -->
+      <!-- TAB: KEUANGAN & TRANSAKSI (PEMASUKAN + PENGELUARAN MANUAL) -->
       <section id="tab-finance" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-serif text-2xl font-bold text-navy">Keuangan &amp; Omzet</h2>
-            <p class="text-xs text-slatebg">Hanya dapat diakses oleh <b>Manager</b> &amp; <b>Tim Kreatif</b>.</p>
+            <h2 class="font-serif text-2xl font-bold text-navy">Keuangan &amp; Catat Transaksi</h2>
+            <p class="text-xs text-slatebg">Catat uang masuk (Bu Ika / workshop) dan pengeluaran operasional dengan keterangan wajib.</p>
           </div>
-          <input id="searchFinance" type="text" placeholder="Cari nota / customer / paket..." oninput="renderFinance()"
+          <input id="searchFinance" type="text" placeholder="Cari transaksi / keterangan..." oninput="renderFinance()"
             class="bg-white border border-beige-dark rounded-xl px-4 py-2 text-sm w-full sm:w-64" />
         </div>
 
-        <div class="grid sm:grid-cols-3 gap-4">
-          <div class="bg-white border border-beige-dark rounded-2xl p-5">
-            <div class="text-xs text-slatebg">Total Pemasukan</div>
-            <div id="finTotal" class="text-2xl font-bold text-emerald-700 mt-1">Rp 0</div>
+        <!-- Ringkasan Saldo -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white border border-beige-dark rounded-2xl p-4">
+            <div class="text-xs text-slatebg">Omzet Booking Workshop</div>
+            <div id="finWorkshopTotal" class="text-xl font-bold text-navy mt-1">Rp 0</div>
           </div>
-          <div class="bg-white border border-beige-dark rounded-2xl p-5">
-            <div class="text-xs text-slatebg">Transaksi Valid</div>
-            <div id="finCount" class="text-2xl font-bold text-navy mt-1">0</div>
+          <div class="bg-white border border-beige-dark rounded-2xl p-4">
+            <div class="text-xs text-slatebg">Pemasukan Dicatat (Manual)</div>
+            <div id="finManualIn" class="text-xl font-bold text-emerald-700 mt-1">Rp 0</div>
           </div>
-          <div class="bg-white border border-beige-dark rounded-2xl p-5">
-            <div class="text-xs text-slatebg">Total Peserta</div>
-            <div id="finPax" class="text-2xl font-bold text-navy mt-1">0</div>
+          <div class="bg-white border border-beige-dark rounded-2xl p-4">
+            <div class="text-xs text-slatebg">Total Pengeluaran</div>
+            <div id="finManualOut" class="text-xl font-bold text-red-600 mt-1">Rp 0</div>
+          </div>
+          <div class="bg-navy text-white rounded-2xl p-4">
+            <div class="text-xs text-white/75">Saldo Bersih</div>
+            <div id="finNetBalance" class="text-xl font-bold text-beige mt-1">Rp 0</div>
           </div>
         </div>
 
+        <!-- Form Tambah Transaksi Manual -->
+        <div class="bg-white border border-beige-dark rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="font-bold text-navy text-sm">+ Catat Transaksi Pemasukan / Pengeluaran</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Tanggal</label>
+              <input id="txDate" type="date" class="w-full border border-beige-dark rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Jenis Transaksi</label>
+              <select id="txType" onchange="toggleTxType()" class="w-full border border-beige-dark rounded-xl px-3 py-2 font-semibold">
+                <option value="pemasukan">Pemasukan (+)</option>
+                <option value="pengeluaran">Pengeluaran (−)</option>
+              </select>
+            </div>
+            <div id="txSourceWrap">
+              <label class="block text-xs font-semibold mb-1">Sumber Pemasukan</label>
+              <select id="txSource" class="w-full border border-beige-dark rounded-xl px-3 py-2">
+                <option value="Dari Bu Ika">Dari Bu Ika</option>
+                <option value="Pemasukan Workshop (Transfer)">Pemasukan Workshop (Transfer)</option>
+                <option value="Pemasukan Workshop (QRIS)">Pemasukan Workshop (QRIS)</option>
+                <option value="Pemasukan Workshop (Tunai)">Pemasukan Workshop (Tunai)</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nominal (Rp)</label>
+              <input id="txAmount" type="number" min="0" placeholder="0" class="w-full border border-beige-dark rounded-xl px-3 py-2" />
+            </div>
+          </div>
+          <div class="text-sm">
+            <label id="txNoteLabel" class="block text-xs font-semibold mb-1">Keterangan (Opsional untuk pemasukan)</label>
+            <input id="txNote" type="text" placeholder="Contoh: Beli kain mori & malam, bayar listrik, atau uang tambahan dari Bu Ika..."
+              class="w-full border border-beige-dark rounded-xl px-3 py-2" />
+          </div>
+          <button onclick="saveFinanceTx()" class="bg-navy hover:bg-navy-dark text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+            Simpan Transaksi
+          </button>
+        </div>
+
+        <!-- Tabel Transaksi Manual -->
         <div class="bg-white border border-beige-dark rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-beige font-bold text-navy text-xs uppercase">Riwayat Transaksi Pemasukan &amp; Pengeluaran</div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead class="bg-beige text-navy text-xs uppercase">
+              <thead class="bg-[#FAF8F5] text-slatebg text-xs uppercase border-b border-beige-dark">
                 <tr>
-                  <th class="px-4 py-3">Tanggal</th>
-                  <th class="px-4 py-3">Kode Nota</th>
-                  <th class="px-4 py-3">Customer</th>
-                  <th class="px-4 py-3">Paket</th>
-                  <th class="px-4 py-3">Peserta</th>
-                  <th class="px-4 py-3">Total</th>
+                  <th class="px-4 py-2.5">Tanggal</th>
+                  <th class="px-4 py-2.5">Jenis</th>
+                  <th class="px-4 py-2.5">Sumber / Kategori</th>
+                  <th class="px-4 py-2.5">Keterangan</th>
+                  <th class="px-4 py-2.5">Nominal</th>
+                  <th class="px-4 py-2.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="financeTxTbody" class="divide-y divide-beige"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabel Omzet dari Booking -->
+        <div class="bg-white border border-beige-dark rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-4 py-3 bg-beige font-bold text-navy text-xs uppercase">Riwayat Omzet dari Booking Workshop</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#FAF8F5] text-slatebg text-xs uppercase border-b border-beige-dark">
+                <tr>
+                  <th class="px-4 py-2.5">Tanggal</th>
+                  <th class="px-4 py-2.5">Kode Nota</th>
+                  <th class="px-4 py-2.5">Customer</th>
+                  <th class="px-4 py-2.5">Paket</th>
+                  <th class="px-4 py-2.5">Peserta</th>
+                  <th class="px-4 py-2.5">Total</th>
                 </tr>
               </thead>
               <tbody id="financeTbody" class="divide-y divide-beige"></tbody>
@@ -363,7 +430,7 @@
         </div>
       </section>
 
-      <!-- TAB: PUSAT LAPORAN & ARSIP (FILTER TANGGAL/BULAN) -->
+      <!-- TAB: PUSAT LAPORAN & ARSIP -->
       <section id="tab-reports" class="tab-panel hidden space-y-5">
         <div>
           <h2 class="font-serif text-2xl font-bold text-navy">Pusat Laporan &amp; Arsip</h2>
@@ -449,6 +516,7 @@
           <div>
             <label class="block text-xs font-semibold mb-1">Kategori</label>
             <select id="catCategory" class="w-full border border-beige-dark rounded-xl px-3 py-2">
+              <option value="promo">Promo</option>
               <option value="batik-tulis">Batik Tulis</option>
               <option value="batik-cap">Batik Cap</option>
               <option value="tour-gallery">Tour Gallery &amp; Edukasi</option>
@@ -501,7 +569,7 @@
         <!-- MULTI UPLOAD FOTO -->
         <div class="bg-[#FAF8F5] border border-beige-dark rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="block text-xs font-bold text-navy">Upload Foto Paket (Bisa Lebih dari 1)</label>
+            <label class="block text-xs font-bold text-navy">Upload Foto Paket (Rasio 1:1 Persegi)</label>
             <span class="text-[10px] text-slatebg">Klik "Jadikan Utama" untuk cover</span>
           </div>
           <input id="catImageFiles" type="file" accept="image/*" multiple onchange="handleMultiImageUpload(event)"
@@ -565,7 +633,7 @@
       <div id="workPhotoInfo" class="text-xs text-slatebg"></div>
       <input type="file" accept="image/*" onchange="uploadWorkPhoto(event)" class="w-full border border-beige-dark rounded-xl px-3 py-2 text-xs bg-[#FAF8F5]" />
       <div id="workPhotoPreviewWrap" class="hidden">
-        <img id="workPhotoPreview" src="" class="w-full h-56 object-cover rounded-2xl border border-beige-dark" />
+        <img id="workPhotoPreview" src="" class="w-full aspect-square object-cover rounded-2xl border border-beige-dark" />
       </div>
     </div>
   </div>
@@ -599,36 +667,19 @@
       { id: "tour-gallery-edukasi", name: "Tour Gallery & Edukasi Batik", category: "tour-gallery", price: 18000, priceWna: 30000, duration: "1 jam", capacity: "Hingga 150 peserta", size: "Tour", labels: ["Ramah Anak", "Individu", "Rombongan"], description: "Edukasi batik, budaya Jawa, dan keris beserta tour gallery.", includes: [...BASE_BATIK_INC, "Free Souvenir Gantungan Kunci"] },
       { id: "totebag-mini-cap", name: "Totebag Mini Batik Cap", category: "batik-cap", price: 59000, priceWna: 89000, duration: "1–2 jam", capacity: "Maks 120 peserta", size: "23x27 cm", labels: ["Ramah Anak", "Individu", "Rombongan"], description: "Praktek mewarnai batik cap. Hasil bisa dibawa pulang H+3.", includes: ["Totebag Mini 23x27 cm", "Hasil pulang H+3", ...BASE_BATIK_INC] },
       { id: "totebag-mini-tulis", name: "Totebag Mini Batik Tulis", category: "batik-tulis", price: 70000, priceWna: 105000, duration: "1–3 jam", capacity: "Maks 40 peserta", size: "23x27 cm", labels: ["Individu"], description: "Praktek mencanting & mewarnai. Hasil bisa dibawa pulang H+3.", includes: ["Totebag Mini 23x27 cm", "Hasil pulang H+3", ...BASE_BATIK_INC] },
-      { id: "totebag-besar-cap", name: "Totebag Besar Batik Cap", category: "batik-cap", price: 66000, priceWna: 99000, duration: "1–2 jam", capacity: "Maks 120 peserta", size: "33x27 cm", labels: ["Individu", "Rombongan"], description: "Praktek mewarnai batik cap. Hasil bisa dibawa pulang H+3.", includes: ["Totebag Besar 33x27 cm", "Hasil pulang H+3", ...BASE_BATIK_INC] },
-      { id: "totebag-besar-tulis", name: "Totebag Besar Batik Tulis", category: "batik-tulis", price: 77000, priceWna: 116000, duration: "1–3 jam", capacity: "Maks 40 peserta", size: "33x27 cm", labels: ["Individu"], description: "Praktek mencanting & mewarnai. Hasil bisa dibawa pulang H+3.", includes: ["Totebag Besar 33x27 cm", "Hasil pulang H+3", ...BASE_BATIK_INC] },
-      { id: "tas-rotan-cap", name: "Tas Gagang Rotan Batik Cap", category: "batik-cap", price: 83000, priceWna: 125000, duration: "1–2 jam", capacity: "Maks 120 peserta", size: "23x26 cm", labels: ["Individu", "Rombongan"], description: "Tas gagang rotan batik cap. Hasil bisa dibawa pulang H+3.", includes: ["Tas Rotan 23x26 cm", "Hasil pulang H+3", ...BASE_BATIK_INC] },
-      { id: "tas-rotan-tulis", name: "Tas Gagang Rotan Batik Tulis", category: "batik-tulis", price: 94000, priceWna: 141000, duration: "1–3 jam", capacity: "Maks 40 peserta", size: "23x26 cm", labels: ["Individu"], description: "Tas gagang rotan batik tulis. Hasil bisa dibawa pulang H+3.", includes: ["Tas Rotan 23x26 cm", "Hasil pulang H+3", ...BASE_BATIK_INC] },
       { id: "homedekor-cap", name: "Homedekor Batik Cap", category: "batik-cap", price: 72000, priceWna: 108000, duration: "1–3 jam", capacity: "Maks 80 peserta", size: "28x28 cm", labels: ["Best Seller", "Ramah Anak", "Individu", "Rombongan"], description: "Best Seller! Hasil bisa langsung dibawa pulang.", includes: ["Homedekor 28x28 cm", "Hasil langsung dibawa pulang", ...BASE_BATIK_INC] },
       { id: "homedekor-tulis", name: "Homedekor Batik Tulis", category: "batik-tulis", price: 83000, priceWna: 125000, duration: "1–4 jam", capacity: "Maks 40 peserta", size: "28x28 cm", labels: ["Best Seller", "Individu"], description: "Best Seller! Hasil bisa langsung dibawa pulang.", includes: ["Homedekor 28x28 cm", "Hasil langsung dibawa pulang", ...BASE_BATIK_INC] },
       { id: "bandana-cap", name: "Bandana Batik Cap", category: "batik-cap", price: 66000, priceWna: 99000, duration: "1–3 jam", capacity: "Maks 80 peserta", size: "52x52 cm", labels: ["Best Seller", "Ramah Anak", "Individu", "Rombongan"], description: "Best Seller! Hasil bisa langsung dibawa pulang.", includes: ["Bandana 52x52 cm", "Hasil langsung dibawa pulang", ...BASE_BATIK_INC] },
-      { id: "bandana-tulis", name: "Bandana Batik Tulis", category: "batik-tulis", price: 77000, priceWna: 116000, duration: "1–4 jam", capacity: "Maks 40 peserta", size: "52x52 cm", labels: ["Best Seller", "Individu"], description: "Best Seller! Hasil bisa langsung dibawa pulang.", includes: ["Bandana 52x52 cm", "Hasil langsung dibawa pulang", ...BASE_BATIK_INC] },
       { id: "scarf-cap", name: "Scarf / Syal Batik Cap", category: "batik-cap", price: 89000, priceWna: 136000, duration: "1–3 jam", capacity: "Maks 25 peserta", size: "35x115 cm", labels: ["Individu"], description: "Praktek mewarnai batik cap. Hasil langsung dibawa pulang.", includes: ["Scarf 35x115 cm", "Hasil langsung dibawa pulang", ...BASE_BATIK_INC] },
-      { id: "scarf-tulis", name: "Scarf / Syal Batik Tulis", category: "batik-tulis", price: 100000, priceWna: 148000, duration: "2–4 jam", capacity: "Maks 25 peserta", size: "35x115 cm", labels: ["Individu"], description: "Praktek mencanting & mewarnai. Hasil langsung dibawa pulang.", includes: ["Scarf 35x115 cm", "Hasil langsung dibawa pulang", ...BASE_BATIK_INC] },
       { id: "painting-kipas", name: "Painting Kipas", category: "painting", price: 59000, priceWna: 89000, duration: "1–2 jam", capacity: "Maks 20 peserta", size: "Kipas", labels: ["Ramah Anak", "Individu"], description: "Melukis kipas. Hasil langsung dibawa pulang.", includes: ["Media Kipas", "Flyer Instruksi", ...BASE_BATIK_INC] },
-      { id: "painting-vas-keramik", name: "Painting Vas Keramik", category: "painting", price: 71000, priceWna: 107000, duration: "1–2 jam", capacity: "Maks 20 peserta", size: "Vas Tembikar", labels: ["Ramah Anak", "Individu"], description: "Melukis vas keramik. Hasil langsung dibawa pulang.", includes: ["Vas Tembikar", "Flyer Instruksi", ...BASE_BATIK_INC] },
-      { id: "painting-topeng-malang", name: "Painting Topeng Malang", category: "painting", price: 92000, priceWna: 138000, duration: "1–2 jam", capacity: "Maks 20 peserta", size: "Topeng Malang", labels: ["Individu"], description: "Melukis Topeng Malang. Hasil langsung dibawa pulang.", includes: ["Topeng Malang", "Flyer Instruksi", ...BASE_BATIK_INC] },
-      { id: "painting-bel-keramik", name: "Painting Bel Keramik", category: "painting", price: 49000, priceWna: 74000, duration: "1–2 jam", capacity: "Maks 20 peserta", size: "Bel Keramik", labels: ["Ramah Anak", "Individu"], description: "Melukis bel keramik. Hasil langsung dibawa pulang.", includes: ["Bel Keramik", "Flyer Instruksi", ...BASE_BATIK_INC] },
-      { id: "painting-kendi-mini", name: "Painting Kendi Mini", category: "painting", price: 59000, priceWna: 89000, duration: "1–2 jam", capacity: "Maks 20 peserta", size: "Vas Mini", labels: ["Ramah Anak", "Individu"], description: "Melukis kendi/vas mini. Hasil langsung dibawa pulang.", includes: ["Vas Mini Tembikar", "Flyer Instruksi", ...BASE_BATIK_INC] },
-      { id: "painting-ganci-topeng", name: "Painting Ganci Topeng", category: "painting", price: 49000, priceWna: 74000, duration: "1–2 jam", capacity: "Maks 20 peserta", size: "Ganci Topeng", labels: ["Ramah Anak", "Individu"], description: "Melukis ganci topeng. Hasil langsung dibawa pulang.", includes: ["Ganci Topeng", "Flyer Instruksi", ...BASE_BATIK_INC] },
       { id: "recraft-cardboard", name: "Recraft Cardboard", category: "recraft", price: 50000, priceWna: 75000, duration: "2–3 jam", capacity: "Maks 20 peserta", size: "Karton Tisu", labels: ["Ramah Anak", "Individu"], description: "Recraft & recycle kain batik di karton gulungan tisu.", includes: ["Karton Gulungan Tisu", ...BASE_BATIK_INC] },
-      { id: "recraft-ceramics", name: "Recraft Ceramics", category: "recraft", price: 71000, priceWna: 107000, duration: "2–3 jam", capacity: "Maks 20 peserta", size: "Vas Keramik", labels: ["Individu"], description: "Recraft & recycle kain batik di vas/kendi keramik.", includes: ["Vas/Kendi Keramik", ...BASE_BATIK_INC] },
       { id: "tiedye-kaos-putih", name: "Tie Dye Kaos Putih", category: "tiedye", price: 50000, priceWna: 75000, duration: "1–3 jam", capacity: "Maks 20 peserta", size: "Kaos bawa sendiri", labels: ["Ramah Anak", "Individu"], description: "Kaos putih membawa sendiri. Harga termasuk alat, bahan & pelatihan.", includes: ["Alat & Bahan", "Flyer Instruksi", ...BASE_BATIK_INC] },
-      { id: "tiedye-kaos-berwarna", name: "Tie Dye Kaos Berwarna", category: "tiedye", price: 61000, priceWna: 92000, duration: "1–3 jam", capacity: "Maks 20 peserta", size: "Kaos bawa sendiri", labels: ["Individu"], description: "Kaos berwarna membawa sendiri. Harga termasuk alat, bahan & pelatihan.", includes: ["Alat & Bahan", "Flyer Instruksi", ...BASE_BATIK_INC] },
-      { id: "dok-photo-only", name: "Dokumentasi: Photo Only", category: "dokumentasi", price: 150000, priceWna: 150000, duration: "Selama kegiatan", capacity: "Per grup", size: "All Soft Files", labels: ["Individu", "Rombongan"], description: "Dokumentasi foto kualitas tinggi, all soft files.", includes: ["All soft files"] },
-      { id: "dok-video-only", name: "Dokumentasi: Video Only", category: "dokumentasi", price: 200000, priceWna: 200000, duration: "Selama kegiatan", capacity: "Per grup", size: "1 Menit Recap", labels: ["Individu", "Rombongan"], description: "Video raw & highlight + edited 1 menit cinematic recap.", includes: ["Video raw & highlight", "1 Menit Recap"] },
       { id: "dok-ultimate", name: "Dokumentasi: Ultimate", category: "dokumentasi", price: 300000, priceWna: 300000, duration: "Selama kegiatan", capacity: "Per grup", size: "Foto+Video+Polaroid", labels: ["Best Seller", "Rombongan"], description: "Dedicated Photographer & Videographer + 2x Polaroid Instax.", includes: ["Unlimited Soft Files", "1 Menit Recap", "2x Polaroid Instax"] },
-      { id: "dok-keepsake", name: "Dokumentasi: Keepsake Bundle", category: "dokumentasi", price: 50000, priceWna: 50000, duration: "Selama kegiatan", capacity: "Per paket", size: "5 Foto + 2 Polaroid", labels: ["Individu"], description: "5x soft file pilihan + 2x Polaroid Instax asli.", includes: ["5x Soft File", "2x Polaroid Instax"] },
       { id: "sewa-ruang-pagi", name: "Sewa Ruangan (Pagi–Siang)", category: "sewa-ruangan", price: 500000, priceWna: 500000, duration: "3 jam (08:00–16:00)", capacity: "Lt.3 (20–30) / Lt.2 (10)", size: "Overtime 100rb/45m", labels: ["Rombongan"], description: "Lt.3 area komunal lengkap multimedia. Lt.2 privat ber-AC.", includes: ["Pilihan Lt.3 / Lt.2", "Overtime Rp 100.000 / 45 menit"] },
-      { id: "sewa-ruang-sore", name: "Sewa Ruangan (Sore–Malam)", category: "sewa-ruangan", price: 700000, priceWna: 700000, duration: "3 jam (17:00–21:00)", capacity: "Lt.3 (20–30) / Lt.2 (10)", size: "Overtime 100rb/45m", labels: ["Rombongan"], description: "Lt.3 area komunal lengkap multimedia. Lt.2 privat ber-AC.", includes: ["Pilihan Lt.3 / Lt.2", "Overtime Rp 100.000 / 45 menit"] },
     ];
 
     let currentUser = null;
-    let bookings = [], catalog = [], dailyReports = [], customerFlows = [], archives = [];
+    let bookings = [], catalog = [], dailyReports = [], customerFlows = [], archives = [], financeTxs = [];
     let modalImages = [], modalPrimaryIdx = 0, currentCatFilter = "all";
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 
@@ -638,6 +689,7 @@
     const monthStr = () => todayStr().slice(0, 7);
 
     document.getElementById("repDate").value = todayStr();
+    document.getElementById("txDate").value = todayStr();
     document.getElementById("repFilterDate").value = todayStr();
     document.getElementById("repFilterMonth").value = monthStr();
 
@@ -678,6 +730,11 @@
         document.getElementById("dbStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Terhubung (Live)`;
         renderDashboard(); renderCalendar(); renderBookings(); renderFinance();
       });
+      onSnapshot(collection(db, "finance_transactions"), (snap) => {
+        financeTxs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        financeTxs.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        renderDashboard(); renderFinance();
+      });
       onSnapshot(collection(db, "catalog"), (snap) => {
         catalog = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderCatalog();
@@ -700,14 +757,21 @@
       });
     }
 
+    function getNetBalance() {
+      const ws = bookings.filter((b) => b.status !== "Dibatalkan").reduce((s, b) => s + Number(b.total || 0), 0);
+      const mIn = financeTxs.filter((t) => t.type === "pemasukan").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const mOut = financeTxs.filter((t) => t.type === "pengeluaran").reduce((s, t) => s + Number(t.amount || 0), 0);
+      return { ws, mIn, mOut, net: ws + mIn - mOut };
+    }
+
     function renderDashboard() {
       const active = bookings.filter((b) => !["Selesai", "Dibatalkan"].includes(b.status || "Terjadwal"));
       const today = active.filter((b) => b.date === todayStr());
       const tom = active.filter((b) => b.date === tomorrowStr());
-      const valid = bookings.filter((b) => b.status !== "Dibatalkan");
+      const { net } = getNetBalance();
       document.getElementById("statActive").textContent = active.length;
       document.getElementById("statToday").textContent = today.length;
-      document.getElementById("statOmzet").textContent = rp(valid.reduce((s, b) => s + Number(b.total || 0), 0));
+      document.getElementById("statOmzet").textContent = rp(net);
       document.getElementById("reminderBar").innerHTML = `<b>Pengingat Jadwal:</b> Hari ini (<b>${today.length}</b> workshop) • Besok H+1 (<b>${tom.length}</b> workshop).`;
       document.getElementById("dashboardUpcoming").innerHTML = active.length
         ? active.slice(0, 8).map((b) => `
@@ -746,7 +810,7 @@
         : `<div class="text-slatebg">Tidak ada booking di tanggal ini.</div>`;
     };
 
-    // BOOKINGS (Staff bisa update status, upload foto karya, & WA customer)
+    // BOOKINGS
     window.renderBookings = function () {
       const q = (document.getElementById("filterBookingSearch").value || "").toLowerCase();
       const st = document.getElementById("filterBookingStatus").value;
@@ -863,14 +927,16 @@
         : `<div class="text-slatebg text-xs">Tidak ada laporan harian ditemukan.</div>`;
     };
 
-    // KATALOG (4 CARD PER BARIS + MULTI FILTER + MULTI LABEL)
+    // KATALOG (FOTO 1:1 + 5 KARTU/BARIS + PROMO)
     window.setCatFilter = (f) => {
       currentCatFilter = f;
       document.querySelectorAll(".cf-btn").forEach((b) => {
         const active = b.dataset.cf === f;
         b.className = active
           ? "cf-btn bg-navy text-white text-xs font-semibold px-3 py-1.5 rounded-full"
-          : "cf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full";
+          : (b.dataset.cf === "promo"
+            ? "cf-btn bg-white border border-red-300 text-red-600 text-xs font-semibold px-3 py-1.5 rounded-full"
+            : "cf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full");
       });
       renderCatalog();
     };
@@ -900,21 +966,21 @@
         const labels = Array.isArray(c.labels) ? c.labels : (c.bestSeller ? ["Best Seller"] : []);
         return `
         <div class="bg-white border border-beige-dark rounded-2xl overflow-hidden shadow-sm flex flex-col">
-          <div class="h-32 bg-beige relative">
+          <div class="aspect-square w-full bg-beige relative overflow-hidden">
             <img src="${cover}" class="w-full h-full object-cover" />
             <div class="absolute top-1.5 left-1.5 flex flex-wrap gap-1">
+              ${c.category === "promo" ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow bg-red-600 text-white">PROMO</span>` : ""}
               ${labels.map((lb) => `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow ${lb === "Best Seller" ? "bg-amber-500 text-white" : lb === "Ramah Anak" ? "bg-emerald-600 text-white" : "bg-navy/90 text-white"}">${lb}</span>`).join("")}
             </div>
             <span class="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded-full">${imgs.length} foto</span>
           </div>
-          <div class="p-3 flex-1 flex flex-col">
-            <div class="text-[10px] uppercase font-bold text-slatebg">${c.category || "-"}</div>
-            <div class="font-bold text-navy text-sm leading-snug line-clamp-2">${c.name || "-"}</div>
-            <div class="text-xs font-semibold text-navy mt-1">WNI ${rp(c.price)} ${c.priceWna && c.priceWna !== c.price ? `• WNA ${rp(c.priceWna)}` : ""}</div>
-            <div class="text-[10px] text-slatebg mt-0.5">${c.duration || ""}</div>
-            <div class="mt-2.5 pt-2 border-t border-beige flex gap-1.5 mt-auto">
-              <button onclick="openCatalogModal('${c.id}')" class="flex-1 text-[11px] font-semibold border border-navy text-navy py-1 rounded-lg hover:bg-beige">Edit</button>
-              <button onclick="deleteCatalog('${c.id}')" class="flex-1 text-[11px] font-semibold bg-red-50 text-red-600 py-1 rounded-lg hover:bg-red-100">Hapus</button>
+          <div class="p-2.5 flex-1 flex flex-col">
+            <div class="text-[9px] uppercase font-bold ${c.category === "promo" ? "text-red-600" : "text-slatebg"}">${c.category || "-"}</div>
+            <div class="font-bold text-navy text-xs leading-snug line-clamp-2 mt-0.5">${c.name || "-"}</div>
+            <div class="text-[11px] font-semibold text-navy mt-1">WNI ${rp(c.price)}</div>
+            <div class="mt-2 pt-2 border-t border-beige flex gap-1 mt-auto">
+              <button onclick="openCatalogModal('${c.id}')" class="flex-1 text-[10px] font-semibold border border-navy text-navy py-1 rounded-lg hover:bg-beige">Edit</button>
+              <button onclick="deleteCatalog('${c.id}')" class="flex-1 text-[10px] font-semibold bg-red-50 text-red-600 py-1 rounded-lg hover:bg-red-100">Hapus</button>
             </div>
           </div>
         </div>`;
@@ -944,7 +1010,7 @@
     window.removeModalImage = (idx) => { modalImages.splice(idx, 1); if (modalPrimaryIdx >= modalImages.length) modalPrimaryIdx = Math.max(0, modalImages.length - 1); renderModalImages(); };
     function renderModalImages() {
       document.getElementById("catImagesGrid").innerHTML = modalImages.length
-        ? modalImages.map((src, i) => `<div class="relative rounded-xl overflow-hidden border-2 ${i === modalPrimaryIdx ? "border-navy" : "border-beige-dark"}"><img src="${src}" class="w-full h-20 object-cover" />${i === modalPrimaryIdx ? `<span class="absolute top-1 left-1 bg-navy text-white text-[9px] font-bold px-1 rounded">UTAMA</span>` : ""}<button type="button" onclick="removeModalImage(${i})" class="absolute top-1 right-1 bg-red-600 text-white text-[10px] w-4 h-4 rounded-full">×</button>${i !== modalPrimaryIdx ? `<button type="button" onclick="setPrimaryImage(${i})" class="w-full bg-beige text-navy text-[9px] font-semibold py-0.5">Jadikan Utama</button>` : `<div class="w-full bg-navy/10 text-navy text-[9px] font-semibold py-0.5 text-center">Utama</div>`}</div>`).join("")
+        ? modalImages.map((src, i) => `<div class="relative rounded-xl overflow-hidden border-2 ${i === modalPrimaryIdx ? "border-navy" : "border-beige-dark"}"><img src="${src}" class="w-full aspect-square object-cover" />${i === modalPrimaryIdx ? `<span class="absolute top-1 left-1 bg-navy text-white text-[9px] font-bold px-1 rounded">UTAMA</span>` : ""}<button type="button" onclick="removeModalImage(${i})" class="absolute top-1 right-1 bg-red-600 text-white text-[10px] w-4 h-4 rounded-full">×</button>${i !== modalPrimaryIdx ? `<button type="button" onclick="setPrimaryImage(${i})" class="w-full bg-beige text-navy text-[9px] font-semibold py-0.5">Jadikan Utama</button>` : `<div class="w-full bg-navy/10 text-navy text-[9px] font-semibold py-0.5 text-center">Utama</div>`}</div>`).join("")
         : `<div class="col-span-full text-[11px] text-slatebg">Belum ada foto.</div>`;
     }
 
@@ -1029,17 +1095,71 @@
       await deleteDoc(doc(db, "customer_flow", id));
     };
 
-    // KEUANGAN
-    window.renderFinance = () => {
-      const q = (document.getElementById("searchFinance").value || "").toLowerCase();
-      const valid = bookings.filter((b) => b.status !== "Dibatalkan" && `${b.notaCode} ${b.customerName} ${b.packageName}`.toLowerCase().includes(q));
-      document.getElementById("finTotal").textContent = rp(valid.reduce((s, b) => s + Number(b.total || 0), 0));
-      document.getElementById("finCount").textContent = valid.length;
-      document.getElementById("finPax").textContent = valid.reduce((s, b) => s + Number(b.pax || 0), 0);
-      document.getElementById("financeTbody").innerHTML = valid.map((b) => `<tr><td class="px-4 py-3 text-xs">${b.date || "-"}</td><td class="px-4 py-3 font-mono text-xs">${b.notaCode || "-"}</td><td class="px-4 py-3 font-medium">${b.customerName || "-"}</td><td class="px-4 py-3 text-xs">${b.packageName || "-"}</td><td class="px-4 py-3 text-xs">${b.pax || 0}</td><td class="px-4 py-3 font-semibold text-xs">${rp(b.total)}</td></tr>`).join("");
+    // KEUANGAN & TRANSAKSI MANUAL
+    window.toggleTxType = () => {
+      const type = document.getElementById("txType").value;
+      document.getElementById("txSourceWrap").classList.toggle("hidden", type !== "pemasukan");
+      document.getElementById("txNoteLabel").textContent = type === "pengeluaran"
+        ? "Keterangan Pengeluaran (WAJIB diisi untuk apa)"
+        : "Keterangan (Opsional untuk pemasukan)";
     };
 
-    // LAPORAN & ARSIP PER HARI / PER BULAN
+    window.saveFinanceTx = async () => {
+      const date = document.getElementById("txDate").value;
+      const type = document.getElementById("txType").value;
+      const source = type === "pemasukan" ? document.getElementById("txSource").value : "Pengeluaran Operasional";
+      const amount = Number(document.getElementById("txAmount").value || 0);
+      const note = document.getElementById("txNote").value.trim();
+
+      if (!amount || amount <= 0) return alert("Masukkan nominal yang valid.");
+      if (type === "pengeluaran" && !note) return alert("Untuk pengeluaran, keterangan wajib diisi buat apa!");
+
+      await addDoc(collection(db, "finance_transactions"), {
+        date,
+        type,
+        source,
+        amount,
+        note,
+        author: currentUser.name,
+        createdAt: serverTimestamp(),
+      });
+
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNote").value = "";
+      alert("Transaksi keuangan berhasil dicatat!");
+    };
+
+    window.deleteFinanceTx = async (id) => {
+      if (!confirm("Yakin ingin menghapus catatan transaksi keuangan ini?")) return;
+      await deleteDoc(doc(db, "finance_transactions", id));
+    };
+
+    window.renderFinance = () => {
+      const q = (document.getElementById("searchFinance").value || "").toLowerCase();
+      const { ws, mIn, mOut, net } = getNetBalance();
+      document.getElementById("finWorkshopTotal").textContent = rp(ws);
+      document.getElementById("finManualIn").textContent = rp(mIn);
+      document.getElementById("finManualOut").textContent = rp(mOut);
+      document.getElementById("finNetBalance").textContent = rp(net);
+
+      const txList = financeTxs.filter((t) => `${t.date} ${t.type} ${t.source} ${t.note} ${t.author}`.toLowerCase().includes(q));
+      document.getElementById("financeTxTbody").innerHTML = txList.length
+        ? txList.map((t) => `
+          <tr class="hover:bg-[#FAF8F5]">
+            <td class="px-4 py-2.5 text-xs">${t.date || "-"}</td>
+            <td class="px-4 py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.type === "pemasukan" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}">${t.type === "pemasukan" ? "MASUK" : "KELUAR"}</span></td>
+            <td class="px-4 py-2.5 text-xs font-medium">${t.source || "-"}</td>
+            <td class="px-4 py-2.5 text-xs text-slatebg">${t.note || "-"}</td>
+            <td class="px-4 py-2.5 text-xs font-bold ${t.type === "pemasukan" ? "text-emerald-700" : "text-red-600"}">${t.type === "pemasukan" ? "+" : "−"} ${rp(t.amount)}</td>
+            <td class="px-4 py-2.5 text-right"><button onclick="deleteFinanceTx('${t.id}')" class="text-[11px] bg-red-50 text-red-600 px-2 py-1 rounded-lg">Hapus</button></td>
+          </tr>`).join("")
+        : `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slatebg">Belum ada catatan transaksi manual.</td></tr>`;
+
+      const valid = bookings.filter((b) => b.status !== "Dibatalkan" && `${b.notaCode} ${b.customerName} ${b.packageName}`.toLowerCase().includes(q));
+      document.getElementById("financeTbody").innerHTML = valid.map((b) => `<tr><td class="px-4 py-2.5 text-xs">${b.date || "-"}</td><td class="px-4 py-2.5 font-mono text-xs">${b.notaCode || "-"}</td><td class="px-4 py-2.5 font-medium">${b.customerName || "-"}</td><td class="px-4 py-2.5 text-xs">${b.packageName || "-"}</td><td class="px-4 py-2.5 text-xs">${b.pax || 0}</td><td class="px-4 py-2.5 font-semibold text-xs">${rp(b.total)}</td></tr>`).join("");
+    };
+
+    // LAPORAN & ARSIP
     window.toggleRepMode = () => {
       const mode = document.getElementById("repMode").value;
       document.getElementById("repDayWrap").classList.toggle("hidden", mode !== "day");

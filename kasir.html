@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kasir &amp; Booking — LKP Batik Soendari</title>
+  <title>Kasir POS &amp; Booking — LKP Batik Soendari</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
@@ -20,8 +21,8 @@
 </head>
 <body class="bg-[#FAF8F5] text-navy font-sans antialiased">
 
-  <header class="bg-navy text-white sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between">
+  <header class="bg-navy text-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <svg class="w-9 h-9 shrink-0 rounded-lg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
@@ -32,22 +33,25 @@
           <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
         </svg>
         <div>
-          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight">Kasir &amp; Booking Workshop</h1>
-          <p class="text-[11px] text-white/75">Pilih paket dari kartu katalog • Sinkronisasi otomatis ke Admin</p>
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight">Kasir POS &amp; Booking</h1>
+          <p class="text-[11px] text-white/75">Multi-paket keranjang • Hitung kembalian otomatis • Sinkron ke Admin</p>
         </div>
       </div>
-      <a href="index.html" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-2 rounded-lg transition">← Dashboard Admin</a>
+      <div class="flex items-center gap-2">
+        <button onclick="clearCart()" class="text-xs font-semibold bg-red-500/80 hover:bg-red-600 px-3 py-2 rounded-lg transition hidden sm:inline-block">Kosongkan Keranjang</button>
+        <a href="index.html" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-2 rounded-lg transition">← Dashboard Admin</a>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 grid lg:grid-cols-3 gap-6">
-    <!-- KIRI: KATALOG CARD PILIH PAKET -->
-    <div class="lg:col-span-2 space-y-4">
-      <div class="bg-white border border-beige-dark rounded-2xl p-4 space-y-3">
+  <main class="max-w-7xl mx-auto px-4 py-5 grid lg:grid-cols-12 gap-5 items-start">
+    <!-- KIRI: KATALOG CARD 1:1 (7 KOLOM) -->
+    <div class="lg:col-span-7 space-y-4">
+      <div class="bg-white border border-beige-dark rounded-2xl p-4 space-y-3 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-serif text-lg font-bold text-navy">1. Pilih Paket Media</h2>
-          <input id="kasirSearch" type="text" placeholder="Cari paket..." oninput="renderKasirCatalog()"
-            class="border border-beige-dark rounded-xl px-3.5 py-1.5 text-sm w-full sm:w-56" />
+          <h2 class="font-serif text-lg font-bold text-navy">Pilih Paket ke Keranjang</h2>
+          <input id="kasirSearch" type="text" placeholder="Cari nama paket..." oninput="renderKasirCatalog()"
+            class="border border-beige-dark rounded-xl px-3.5 py-1.5 text-sm w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-navy/20" />
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button onclick="setKasirFilter('all')" data-kf="all" class="kf-btn bg-navy text-white text-xs font-semibold px-3 py-1 rounded-full">Semua</button>
@@ -62,78 +66,108 @@
         </div>
       </div>
 
-      <div id="kasirCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      <!-- Grid Katalog Rasio Foto 1:1 -->
+      <div id="kasirCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
 
-    <!-- KANAN: FORM & RINGKASAN NOTA -->
-    <div class="space-y-4">
-      <div class="bg-white border border-beige-dark rounded-3xl p-5 shadow-sm space-y-3 lg:sticky lg:top-20">
-        <h2 class="font-serif text-lg font-bold text-navy">2. Data Pemesan &amp; Nota</h2>
-
-        <div class="bg-beige/70 border border-beige-dark rounded-xl p-2.5 text-xs">
-          <span class="text-slatebg block">Paket Dipilih:</span>
-          <b id="selPkgLabel" class="text-navy">Belum memilih paket</b>
+    <!-- KANAN: KERANJANG & PEMBAYARAN POS (5 KOLOM) -->
+    <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+      <div class="bg-white border border-beige-dark rounded-3xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-beige pb-3">
+          <h2 class="font-serif text-lg font-bold text-navy">Keranjang Transaksi</h2>
+          <span id="cartBadge" class="bg-navy text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0 item</span>
         </div>
 
-        <input id="custName" type="text" oninput="updatePreview()" placeholder="Nama Customer / Pemesan"
-          class="w-full border border-beige-dark rounded-xl px-3.5 py-2 text-sm" />
-
-        <div class="flex gap-2">
-          <input id="custPhone" type="tel" placeholder="No. WA (08...)" class="flex-1 border border-beige-dark rounded-xl px-3.5 py-2 text-sm" />
-          <button onclick="checkLoyaltyKasir()" class="bg-beige hover:bg-beige-dark text-navy text-xs font-semibold px-3 rounded-xl transition">Cek Member</button>
-        </div>
-        <div id="loyaltyBadgeKasir" class="hidden text-xs rounded-xl p-2.5 font-medium"></div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Tanggal</label>
-            <input id="wsDate" type="date" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2.5 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Sesi / Jam</label>
-            <select id="wsSession" class="w-full border border-beige-dark rounded-xl px-2.5 py-2 text-xs">
-              <option>08:00 WIB</option><option>09:00 WIB</option><option>10:00 WIB</option>
-              <option>11:00 WIB</option><option>12:00 WIB</option><option>13:00 WIB</option>
-            </select>
+        <!-- Daftar Item di Keranjang -->
+        <div id="cartItemsContainer" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+          <div class="text-center py-6 text-xs text-slatebg bg-[#FAF8F5] rounded-2xl border border-dashed border-beige-dark">
+            Belum ada paket di keranjang.<br/>Klik kartu paket di sebelah kiri untuk menambahkan.
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Tarif</label>
-            <select id="wsPriceType" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2 py-2 text-xs">
-              <option value="wni">WNI</option>
-              <option value="wna">WNA</option>
-            </select>
+        <!-- Data Customer & Jadwal -->
+        <div class="space-y-2.5 pt-2 border-t border-beige">
+          <input id="custName" type="text" oninput="updateTotals()" placeholder="Nama Customer / Pemesan *"
+            class="w-full border border-beige-dark rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20" />
+
+          <div class="flex gap-2">
+            <input id="custPhone" type="tel" placeholder="No. WA (08...)" class="flex-1 border border-beige-dark rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20" />
+            <button type="button" onclick="checkLoyaltyKasir()" class="bg-beige hover:bg-beige-dark text-navy text-xs font-semibold px-3 rounded-xl transition shrink-0">Cek Member</button>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Peserta</label>
-            <input id="wsPax" type="number" min="1" value="2" oninput="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2 py-2 text-xs" />
+          <div id="loyaltyBadgeKasir" class="hidden text-xs rounded-xl p-2.5 font-medium"></div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slatebg mb-0.5">Tanggal</label>
+              <input id="wsDate" type="date" onchange="updateTotals()" class="w-full border border-beige-dark rounded-xl px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slatebg mb-0.5">Sesi / Jam</label>
+              <select id="wsSession" class="w-full border border-beige-dark rounded-xl px-2.5 py-1.5 text-xs">
+                <option>08:00 WIB</option><option>09:00 WIB</option><option>10:00 WIB</option>
+                <option>11:00 WIB</option><option>12:00 WIB</option><option>13:00 WIB</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold mb-1">Diskon (Rp)</label>
-            <input id="wsDiscount" type="number" min="0" value="0" oninput="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2 py-2 text-xs" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slatebg mb-0.5">Metode Bayar</label>
+              <select id="payMethod" onchange="updateTotals()" class="w-full border border-beige-dark rounded-xl px-2.5 py-1.5 text-xs font-semibold">
+                <option value="Tunai">Tunai (Cash)</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="Kartu Debit/Kredit">Kartu Debit/Kredit</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slatebg mb-0.5">Status Pesanan</label>
+              <select id="wsStatus" class="w-full border border-beige-dark rounded-xl px-2.5 py-1.5 text-xs">
+                <option value="Terjadwal">Terjadwal</option>
+                <option value="Proses Finishing">Proses Finishing</option>
+                <option value="Siap Ambil/Kirim">Siap Ambil/Kirim</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <select id="wsStatus" class="w-full border border-beige-dark rounded-xl px-3 py-2 text-xs">
-          <option value="Terjadwal">Status: Terjadwal</option>
-          <option value="Proses Finishing">Status: Proses Finishing</option>
-          <option value="Siap Ambil/Kirim">Status: Siap Ambil/Kirim</option>
-          <option value="Selesai">Status: Selesai</option>
-        </select>
-
-        <div class="bg-beige rounded-2xl p-3.5 text-xs space-y-1">
+        <!-- Ringkasan Harga, Diskon, Bayar & Kembalian -->
+        <div class="bg-beige rounded-2xl p-3.5 text-xs space-y-2">
           <div class="flex justify-between"><span class="text-slatebg">Kode Nota</span><b id="prevNota" class="font-mono">-</b></div>
+          <div class="flex justify-between"><span class="text-slatebg">Total Qty / Peserta</span><b id="prevTotalQty">0</b></div>
           <div class="flex justify-between"><span class="text-slatebg">Subtotal</span><b id="prevSubtotal">Rp 0</b></div>
-          <div class="flex justify-between pt-2 border-t border-beige-dark text-base"><span class="font-bold">TOTAL</span><b id="prevTotal" class="text-navy">Rp 0</b></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slatebg">Diskon (Rp)</span>
+            <input id="wsDiscount" type="number" min="0" value="0" oninput="updateTotals()"
+              class="w-28 text-right bg-white border border-beige-dark rounded-lg px-2 py-1 text-xs font-semibold" />
+          </div>
+
+          <div class="flex justify-between pt-2 border-t border-beige-dark text-base font-bold text-navy">
+            <span>TOTAL</span>
+            <span id="prevTotal">Rp 0</span>
+          </div>
+
+          <div id="cashWrap" class="pt-2 border-t border-beige-dark space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-navy font-semibold">Uang Diterima (Rp)</span>
+              <input id="cashPaid" type="number" min="0" value="" placeholder="0" oninput="updateTotals()"
+                class="w-32 text-right bg-white border border-beige-dark rounded-lg px-2 py-1 text-xs font-bold text-emerald-700" />
+            </div>
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slatebg">Kembalian</span>
+              <span id="prevChange" class="text-emerald-700">Rp 0</span>
+            </div>
+          </div>
         </div>
 
-        <button onclick="submitTransaction()" id="btnSubmit" class="w-full bg-navy hover:bg-navy-dark text-white font-semibold py-3 rounded-xl text-sm transition">
-          Simpan Transaksi &amp; Unduh Nota PDF
+        <button onclick="submitTransaction()" id="btnSubmit" class="w-full bg-navy hover:bg-navy-dark text-white font-semibold py-3 rounded-xl text-sm shadow transition">
+          Proses Transaksi &amp; Cetak Nota PDF
         </button>
-        <div id="syncToast" class="hidden text-xs bg-emerald-100 text-emerald-800 rounded-xl p-3 font-medium">
-          Berhasil disimpan &amp; sinkron ke Dashboard Admin!
+
+        <div id="syncToast" class="hidden text-xs bg-emerald-100 text-emerald-800 rounded-xl p-3 font-medium text-center">
+          Transaksi berhasil disimpan &amp; Nota PDF terunduh!
         </div>
       </div>
     </div>
@@ -156,8 +190,11 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    let catalog = [], selectedPkg = null, kasirFilter = "all";
+    let catalog = [];
+    let cart = []; // [{ id, name, category, priceWni, priceWna, priceType: 'wni'|'wna', qty }]
+    let kasirFilter = "all";
     let randCode = Math.floor(1000 + Math.random() * 9000);
+
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const normPhone = (p) => { let s = String(p || "").replace(/\D/g, ""); if (s.startsWith("62")) s = "0" + s.slice(2); return s; };
 
@@ -173,7 +210,7 @@
       const snap = await getDocs(collection(db, "catalog"));
       catalog = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       renderKasirCatalog();
-      updatePreview();
+      updateTotals();
     }
 
     window.setKasirFilter = (f) => {
@@ -191,42 +228,145 @@
       const list = catalog.filter((c) => (kasirFilter === "all" || c.category === kasirFilter) && `${c.name} ${c.category}`.toLowerCase().includes(q));
       document.getElementById("kasirCatalogGrid").innerHTML = list.length
         ? list.map((c) => {
-            const active = selectedPkg && selectedPkg.id === c.id;
+            const inCart = cart.find((x) => x.id === c.id);
             const cover = c.image || (Array.isArray(c.images) && c.images[0]) || "https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=500&q=80";
             return `
-              <button type="button" onclick="selectPkg('${c.id}')" class="text-left bg-white rounded-2xl overflow-hidden border-2 transition flex flex-col ${active ? "border-navy ring-2 ring-navy/20 shadow-md" : "border-beige-dark hover:border-navy/40"}">
-                <div class="h-24 bg-beige w-full relative">
-                  <img src="${cover}" class="w-full h-full object-cover" />
-                  ${active ? `<span class="absolute top-1.5 right-1.5 bg-navy text-white text-[9px] font-bold px-2 py-0.5 rounded-full">✓ Dipilih</span>` : ""}
+              <button type="button" onclick="addToCart('${c.id}')" class="text-left bg-white rounded-2xl overflow-hidden border-2 transition flex flex-col hover:shadow-md ${inCart ? "border-navy ring-2 ring-navy/15" : "border-beige-dark hover:border-navy/40"}">
+                <div class="aspect-square w-full bg-beige relative overflow-hidden">
+                  <img src="${cover}" alt="${c.name}" class="w-full h-full object-cover" />
+                  ${inCart ? `<span class="absolute top-2 right-2 bg-navy text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">${inCart.qty}x</span>` : ""}
                 </div>
-                <div class="p-2.5 flex-1">
-                  <div class="text-[9px] uppercase font-bold text-slatebg">${c.category || "-"}</div>
-                  <div class="font-bold text-xs text-navy leading-snug line-clamp-2">${c.name}</div>
-                  <div class="text-[11px] font-semibold text-navy mt-1">WNI ${rp(c.price)}</div>
+                <div class="p-2.5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[9px] uppercase font-bold text-slatebg">${c.category || "-"}</div>
+                    <div class="font-bold text-xs text-navy leading-snug line-clamp-2 mt-0.5">${c.name}</div>
+                  </div>
+                  <div class="text-[11px] font-bold text-navy mt-1.5 pt-1 border-t border-beige flex items-center justify-between">
+                    <span>${rp(c.price)}</span>
+                    <span class="text-[10px] bg-beige px-1.5 py-0.5 rounded text-navy">+ Tambah</span>
+                  </div>
                 </div>
               </button>`;
           }).join("")
         : `<div class="col-span-full bg-white border border-beige-dark rounded-2xl p-6 text-center text-xs text-slatebg">Paket tidak ditemukan.</div>`;
     };
 
-    window.selectPkg = (id) => {
-      selectedPkg = catalog.find((x) => x.id === id);
-      document.getElementById("selPkgLabel").textContent = selectedPkg ? selectedPkg.name : "Belum memilih paket";
+    window.addToCart = (id) => {
+      const pkg = catalog.find((x) => x.id === id);
+      if (!pkg) return;
+      const existing = cart.find((x) => x.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({
+        id: pkg.id,
+        name: pkg.name,
+        category: pkg.category || "-",
+        priceWni: Number(pkg.price || 0),
+        priceWna: Number(pkg.priceWna || pkg.price || 0),
+        priceType: "wni",
+        qty: 1
+      });
+      renderCart();
       renderKasirCatalog();
-      updatePreview();
+      updateTotals();
     };
 
-    window.updatePreview = () => {
+    window.changeQty = (id, delta) => {
+      const item = cart.find((x) => x.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter((x) => x.id !== id);
+      renderCart();
+      renderKasirCatalog();
+      updateTotals();
+    };
+
+    window.changeItemType = (id, type) => {
+      const item = cart.find((x) => x.id === id);
+      if (!item) return;
+      item.priceType = type;
+      renderCart();
+      updateTotals();
+    };
+
+    window.removeFromCart = (id) => {
+      cart = cart.filter((x) => x.id !== id);
+      renderCart();
+      renderKasirCatalog();
+      updateTotals();
+    };
+
+    window.clearCart = () => {
+      if (!cart.length) return;
+      if (!confirm("Yakin ingin mengosongkan semua paket di keranjang?")) return;
+      cart = [];
+      renderCart();
+      renderKasirCatalog();
+      updateTotals();
+    };
+
+    function getUnitPrice(item) {
+      return item.priceType === "wna" ? item.priceWna : item.priceWni;
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItemsContainer");
+      const totalItems = cart.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("cartBadge").textContent = `${totalItems} item`;
+
+      if (!cart.length) {
+        box.innerHTML = `<div class="text-center py-6 text-xs text-slatebg bg-[#FAF8F5] rounded-2xl border border-dashed border-beige-dark">Belum ada paket di keranjang.<br/>Klik kartu paket di sebelah kiri untuk menambahkan.</div>`;
+        return;
+      }
+
+      box.innerHTML = cart.map((item) => {
+        const unit = getUnitPrice(item);
+        return `
+          <div class="bg-[#FAF8F5] border border-beige-dark rounded-2xl p-3 flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-navy leading-snug">${item.name}</div>
+                <div class="text-[11px] text-slatebg">${rp(unit)} × ${item.qty} = <b class="text-navy">${rp(unit * item.qty)}</b></div>
+              </div>
+              <button onclick="removeFromCart('${item.id}')" class="text-red-500 hover:text-red-700 text-xs font-bold px-1">✕</button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <select onchange="changeItemType('${item.id}', this.value)" class="text-[11px] border border-beige-dark rounded-lg px-2 py-1 bg-white">
+                <option value="wni" ${item.priceType === "wni" ? "selected" : ""}>WNI (${rp(item.priceWni)})</option>
+                <option value="wna" ${item.priceType === "wna" ? "selected" : ""}>WNA (${rp(item.priceWna)})</option>
+              </select>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-beige-dark font-bold text-xs hover:bg-beige">−</button>
+                <span class="text-xs font-bold w-6 text-center">${item.qty}</span>
+                <button onclick="changeQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-navy text-white font-bold text-xs hover:bg-navy-dark">+</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    window.updateTotals = () => {
       const name = document.getElementById("custName").value;
       const date = document.getElementById("wsDate").value;
-      const pax = Math.max(1, Number(document.getElementById("wsPax").value || 1));
-      const type = document.getElementById("wsPriceType").value;
       const disc = Math.max(0, Number(document.getElementById("wsDiscount").value || 0));
-      const unit = selectedPkg ? Number(type === "wna" && selectedPkg.priceWna ? selectedPkg.priceWna : selectedPkg.price || 0) : 0;
-      const sub = unit * pax;
+      const method = document.getElementById("payMethod").value;
+
+      const totalQty = cart.reduce((s, x) => s + x.qty, 0);
+      const subtotal = cart.reduce((s, x) => s + getUnitPrice(x) * x.qty, 0);
+      const total = Math.max(0, subtotal - disc);
+
       document.getElementById("prevNota").textContent = makeNotaCode(name, date);
-      document.getElementById("prevSubtotal").textContent = rp(sub);
-      document.getElementById("prevTotal").textContent = rp(Math.max(0, sub - disc));
+      document.getElementById("prevTotalQty").textContent = `${totalQty} org/item`;
+      document.getElementById("prevSubtotal").textContent = rp(subtotal);
+      document.getElementById("prevTotal").textContent = rp(total);
+
+      const cashWrap = document.getElementById("cashWrap");
+      cashWrap.classList.toggle("hidden", method !== "Tunai");
+
+      const paid = Number(document.getElementById("cashPaid").value || 0);
+      const change = paid > 0 ? paid - total : 0;
+      const chEl = document.getElementById("prevChange");
+      chEl.textContent = change < 0 ? `Kurang ${rp(Math.abs(change))}` : rp(change);
+      chEl.className = change < 0 ? "text-red-600" : "text-emerald-700";
     };
 
     window.checkLoyaltyKasir = async () => {
@@ -239,7 +379,7 @@
       badge.classList.remove("hidden");
       if ([4, 7, 10].includes(next)) {
         badge.className = "text-xs rounded-xl p-2.5 font-medium bg-amber-100 text-amber-900 border border-amber-300";
-        badge.innerHTML = `🎉 Kunjungan ke-<b>${next}</b>! Customer berhak <b>Diskon Member</b> (isi nominal di kolom Diskon).`;
+        badge.innerHTML = `Kunjungan ke-<b>${next}</b>! Customer berhak <b>Diskon Member</b> (isi nominal di kolom Diskon).`;
       } else {
         badge.className = "text-xs rounded-xl p-2.5 font-medium bg-slate-100 text-navy";
         badge.innerHTML = `Riwayat kunjungan: <b>${count}x</b> (diskon aktif di kunjungan ke-4, 7, 10).`;
@@ -256,56 +396,96 @@
 
     async function downloadPDF(data) {
       const { jsPDF } = window.jspdf; const p = new jsPDF(); const logo = await createLogoDataURL();
-      p.addImage(logo, "PNG", 14, 10, 22, 22);
-      p.setFontSize(16); p.setTextColor(27, 42, 74); p.text("LKP BATIK SOENDARI", 42, 19);
-      p.setFontSize(9); p.text("Jl. PTP II Permata Soekarno Hatta A2 | Sesi 08:00 - 13:00 WIB", 42, 25);
-      p.line(14, 36, 196, 36);
-      p.setFontSize(11);
-      p.text(`No. Nota   : ${data.notaCode}`, 14, 46);
-      p.text(`Customer   : ${data.customerName}`, 14, 54);
-      p.text(`Tanggal    : ${data.date} (${data.session})`, 14, 62);
-      p.text(`Paket      : ${data.packageName}`, 14, 70);
-      p.text(`Peserta    : ${data.pax} orang (${data.category})`, 14, 78);
-      if (data.discount > 0) p.text(`Diskon     : - ${rp(data.discount)}`, 14, 86);
-      p.setFontSize(14); p.text(`TOTAL : ${rp(data.total)}`, 14, 102);
+      p.addImage(logo, "PNG", 14, 10, 20, 20);
+      p.setFontSize(15); p.setTextColor(27, 42, 74); p.text("LKP BATIK SOENDARI", 39, 18);
+      p.setFontSize(9); p.text("Jl. PTP II Permata Soekarno Hatta A2 | Sesi 08:00 - 13:00 WIB", 39, 24);
+      p.line(14, 33, 196, 33);
+
+      p.setFontSize(10);
+      p.text(`No. Nota   : ${data.notaCode}`, 14, 41);
+      p.text(`Customer   : ${data.customerName} (${data.phone || "-"})`, 14, 47);
+      p.text(`Jadwal     : ${data.date} | ${data.session}`, 14, 53);
+      p.text(`Pembayaran : ${data.paymentMethod} | Status: ${data.status}`, 14, 59);
+
+      p.autoTable({
+        startY: 65,
+        head: [["Paket", "Tarif", "Harga", "Qty", "Subtotal"]],
+        body: data.items.map((it) => [it.name, it.priceType.toUpperCase(), rp(it.unitPrice), it.qty, rp(it.subtotal)]),
+        headStyles: { fillColor: [27, 42, 74] },
+        styles: { fontSize: 9 },
+      });
+
+      let y = p.lastAutoTable.finalY + 10;
+      p.setFontSize(10);
+      p.text(`Subtotal : ${rp(data.subtotal)}`, 140, y); y += 6;
+      if (data.discount > 0) { p.text(`Diskon   : - ${rp(data.discount)}`, 140, y); y += 6; }
+      p.setFontSize(12); p.text(`TOTAL    : ${rp(data.total)}`, 140, y); y += 7;
+      if (data.paymentMethod === "Tunai" && data.cashPaid > 0) {
+        p.setFontSize(10);
+        p.text(`Tunai    : ${rp(data.cashPaid)}`, 140, y); y += 6;
+        p.text(`Kembali  : ${rp(Math.max(0, data.cashPaid - data.total))}`, 140, y);
+      }
+
       p.save(`${data.notaCode.replace(/[\/\\:*?"<>|]/g, "-")}.pdf`);
     }
 
     window.submitTransaction = async () => {
       const customerName = document.getElementById("custName").value.trim();
       if (!customerName) return alert("Nama customer wajib diisi.");
-      if (!selectedPkg) return alert("Klik salah satu kartu paket di sebelah kiri.");
+      if (!cart.length) return alert("Keranjang masih kosong. Pilih minimal 1 paket.");
       const date = document.getElementById("wsDate").value;
-      const pax = Math.max(1, Number(document.getElementById("wsPax").value || 1));
-      const type = document.getElementById("wsPriceType").value;
-      const unitPrice = Number(type === "wna" && selectedPkg.priceWna ? selectedPkg.priceWna : selectedPkg.price || 0);
       const discount = Math.max(0, Number(document.getElementById("wsDiscount").value || 0));
+      const paymentMethod = document.getElementById("payMethod").value;
+      const cashPaid = Number(document.getElementById("cashPaid").value || 0);
+
+      const items = cart.map((x) => {
+        const unitPrice = getUnitPrice(x);
+        return { id: x.id, name: x.name, priceType: x.priceType, unitPrice, qty: x.qty, subtotal: unitPrice * x.qty };
+      });
+      const pax = items.reduce((s, x) => s + x.qty, 0);
+      const subtotal = items.reduce((s, x) => s + x.subtotal, 0);
+      const total = Math.max(0, subtotal - discount);
+      const packageSummary = items.map((x) => `${x.name} (${x.qty}x)`).join(", ");
+
       const payload = {
         notaCode: makeNotaCode(customerName, date),
         customerName,
         phone: document.getElementById("custPhone").value.trim(),
-        packageId: selectedPkg.id,
-        packageName: selectedPkg.name,
-        unitPrice, pax, discount,
+        packageName: packageSummary,
+        items,
+        pax,
+        subtotal,
+        discount,
+        total,
+        paymentMethod,
+        cashPaid,
+        change: paymentMethod === "Tunai" && cashPaid > 0 ? Math.max(0, cashPaid - total) : 0,
         category: pax > 20 ? "Rombongan" : "Individu",
-        total: Math.max(0, unitPrice * pax - discount),
         date,
         session: document.getElementById("wsSession").value,
         status: document.getElementById("wsStatus").value,
         createdAt: serverTimestamp(),
       };
+
       const btn = document.getElementById("btnSubmit");
-      btn.disabled = true; btn.textContent = "Menyimpan...";
+      btn.disabled = true; btn.textContent = "Menyimpan Transaksi...";
       try {
         await addDoc(collection(db, "bookings"), payload);
         await downloadPDF(payload);
         document.getElementById("syncToast").classList.remove("hidden");
+        cart = [];
         document.getElementById("custName").value = "";
         document.getElementById("wsDiscount").value = "0";
+        document.getElementById("cashPaid").value = "";
         randCode = Math.floor(1000 + Math.random() * 9000);
-        updatePreview();
-      } catch (e) { alert("Gagal: " + e.message); }
-      finally { btn.disabled = false; btn.textContent = "Simpan Transaksi & Unduh Nota PDF"; }
+        renderCart();
+        renderKasirCatalog();
+        updateTotals();
+      } catch (e) {
+        alert("Gagal menyimpan transaksi: " + e.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "Proses Transaksi & Cetak Nota PDF";
+      }
     };
 
     loadCatalog();

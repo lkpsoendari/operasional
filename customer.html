@@ -97,7 +97,7 @@
               Belajar &amp; Berkarya Bersama LKP Batik Soendari
             </h1>
             <p class="text-white/80 text-sm sm:text-base leading-relaxed mb-6">
-              Tersedia aktivitas membatik cap &amp; tulis, tour gallery, painting, recraft, tie dye, dokumentasi, hingga sewa ruangan. Cocok untuk individu, keluarga, ramah anak, maupun rombongan.
+              Tersedia aktivitas membatik cap &amp; tulis, tour gallery, painting, recraft, tie dye, dokumentasi, sewa ruangan, hingga paket <b>Promo</b> spesial. Cocok untuk individu, keluarga, ramah anak, maupun rombongan.
             </p>
             <div class="flex flex-wrap gap-3">
               <button onclick="showPage('catalog')" class="bg-beige text-navy hover:bg-white font-semibold px-6 py-3 rounded-full text-sm transition">
@@ -114,19 +114,19 @@
             </div>
           </div>
           <div class="hidden md:block">
-            <div class="bg-white/10 border border-white/20 rounded-3xl p-4 backdrop-blur-sm">
-              <img src="https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=900&q=80" alt="Workshop membatik" class="rounded-2xl w-full h-[330px] object-cover shadow-lg" />
+            <div class="bg-white/10 border border-white/20 rounded-3xl p-4 backdrop-blur-sm max-w-md ml-auto">
+              <img src="https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=900&q=80" alt="Workshop membatik" class="rounded-2xl w-full aspect-square object-cover shadow-lg" />
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Highlight Paket Best Seller -->
+      <!-- Highlight Paket Best Seller / Promo -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
           <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Favorit Peserta</span>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy mt-1">Paket Best Seller</h2>
+            <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Favorit &amp; Promo</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy mt-1">Paket Pilihan Terbaik</h2>
           </div>
           <button onclick="showPage('catalog')" class="text-sm font-semibold text-navy hover:underline">Lihat Semua Paket →</button>
         </div>
@@ -166,8 +166,8 @@
             <p class="text-sm text-slatebg mt-2">Jl. PTP II Permata Soekarno Hatta A2, Malang. Buka setiap hari untuk sesi workshop 08:00 – 13:00 WIB.</p>
           </div>
           <div class="mt-5 flex flex-wrap gap-2.5">
-            <a id="homeGmapsBtn" href="https://maps.google.com/?q=LKP+Batik+Soendari+Jl.+PTP+II+Permata+Soekarno+Hatta+A2+Malang" target="_blank" class="bg-navy hover:bg-navy-dark text-white font-semibold text-sm px-5 py-2.5 rounded-full transition">
-              Buka Google Maps
+            <a href="https://maps.google.com/?q=LKP+Batik+Soendari+Jl.+PTP+II+Permata+Soekarno+Hatta+A2+Malang" target="_blank" class="bg-navy hover:bg-navy-dark text-white font-semibold text-sm px-5 py-2.5 rounded-full transition">
+              Buka Google Maps ↗
             </a>
             <button onclick="openGeneralWA()" class="border border-navy text-navy hover:bg-beige font-semibold text-sm px-5 py-2.5 rounded-full transition">
               Chat WA Admin
@@ -177,7 +177,7 @@
       </div>
     </section>
 
-    <!-- PAGE 2: KATALOG PAKET (1 Baris 4 Kartu + Multi Filter + Multi Label) -->
+    <!-- PAGE 2: KATALOG PAKET (Sticky Header + Foto 1:1 + 4 Kartu/Baris + Promo + Multi-Label) -->
     <section id="page-catalog" class="page-view hidden max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div class="sticky top-16 z-20 bg-[#FAF8F5]/95 backdrop-blur border-b border-beige-dark pb-4 pt-2 mb-6 space-y-3">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
@@ -185,11 +185,12 @@
             <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Pilihan Media Workshop</span>
             <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy mt-0.5">Katalog Paket 2026</h2>
           </div>
-          <input id="searchInput" type="text" placeholder="Cari nama paket, label, atau media..." oninput="renderCatalog()"
+          <input id="searchInput" type="text" placeholder="Cari nama paket, promo, atau label..." oninput="renderCatalog()"
             class="w-full md:w-72 bg-white border border-beige-dark rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy/20" />
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button onclick="setFilter('all')" data-filter="all" class="filter-btn bg-navy text-white text-xs font-semibold px-3 py-1.5 rounded-full">Semua</button>
+          <button onclick="setFilter('promo')" data-filter="promo" class="filter-btn bg-white border border-red-300 text-red-600 text-xs font-semibold px-3 py-1.5 rounded-full">Promo</button>
           <button onclick="setFilter('batik-tulis')" data-filter="batik-tulis" class="filter-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full">Batik Tulis</button>
           <button onclick="setFilter('batik-cap')" data-filter="batik-cap" class="filter-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full">Batik Cap</button>
           <button onclick="setFilter('tour-gallery')" data-filter="tour-gallery" class="filter-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full">Tour Gallery</button>
@@ -201,7 +202,7 @@
         </div>
       </div>
 
-      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
     </section>
 
     <!-- PAGE 3: ALUR CUSTOMER (Sinkron dari Firestore customer_flow) -->
@@ -234,7 +235,6 @@
         </div>
       </div>
 
-      <!-- Visual Loyalty Card -->
       <div id="loyaltyCardBox" class="bg-gradient-to-br from-navy to-navy-dark text-white rounded-3xl p-6 sm:p-8 shadow-xl max-w-2xl mx-auto space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -251,7 +251,6 @@
           Masukkan nomor WhatsApp kamu di atas untuk melihat progres stempel kunjungan.
         </div>
 
-        <!-- 10 Stamps Grid -->
         <div id="stampsGrid" class="grid grid-cols-5 gap-2.5 sm:gap-3"></div>
 
         <div class="text-[11px] text-white/70 flex flex-wrap gap-4 pt-2 border-t border-white/15">
@@ -317,7 +316,7 @@
       </div>
     </section>
 
-    <!-- PAGE 6: KONTAK & LOKASI (Dengan Tombol Google Maps) -->
+    <!-- PAGE 6: KONTAK & LOKASI -->
     <section id="page-contact" class="page-view hidden max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-widest text-slatebg">Hubungi Kami</span>
@@ -390,12 +389,12 @@
     <span>💬</span><span class="hidden sm:inline">Chat Admin WA</span>
   </button>
 
-  <!-- MODAL POP-UP DETAIL PAKET (Multi-Foto + Pilihan Sesi + WNI/WNA) -->
+  <!-- MODAL POP-UP DETAIL PAKET (Foto 1:1 + Multi-Foto + WNI/WNA) -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-dark/70 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-beige-dark">
       <div class="grid md:grid-cols-2">
         <div class="bg-beige flex flex-col">
-          <div class="relative h-64 md:h-full min-h-[240px]">
+          <div class="relative aspect-square w-full overflow-hidden">
             <img id="modalImg" src="" alt="" class="w-full h-full object-cover" />
             <div id="modalLabels" class="absolute top-3 left-3 flex flex-wrap gap-1"></div>
           </div>
@@ -492,17 +491,11 @@
     let selectedPkg = null;
 
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-    const normPhone = (p) => {
-      let s = String(p || "").replace(/\D/g, "");
-      if (s.startsWith("62")) s = "0" + s.slice(2);
-      return s;
-    };
+    const normPhone = (p) => { let s = String(p || "").replace(/\D/g, ""); if (s.startsWith("62")) s = "0" + s.slice(2); return s; };
 
-    // Set default date tomorrow
     const tom = new Date(); tom.setDate(tom.getDate() + 1);
     document.getElementById("modalDate").value = tom.toISOString().split("T")[0];
 
-    // Multi-Page Navigation
     window.showPage = function (page) {
       document.querySelectorAll(".page-view").forEach((el) => el.classList.add("hidden"));
       document.getElementById("page-" + page).classList.remove("hidden");
@@ -521,19 +514,20 @@
       const cover = item.image || (Array.isArray(item.images) && item.images[0]) || "https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=600&q=80";
       return `
         <article onclick="openModal('${item.id}')" class="group bg-white border border-beige-dark rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
-          <div class="relative h-40 bg-beige overflow-hidden">
+          <div class="relative aspect-square w-full bg-beige overflow-hidden">
             <img src="${cover}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             <div class="absolute top-2 left-2 flex flex-wrap gap-1">
+              ${item.category === "promo" ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full shadow bg-red-600 text-white">PROMO</span>` : ""}
               ${labels.map((lb) => `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full shadow ${lb === "Best Seller" ? "bg-amber-500 text-white" : lb === "Ramah Anak" ? "bg-emerald-600 text-white" : "bg-navy/90 text-white"}">${lb}</span>`).join("")}
             </div>
           </div>
-          <div class="p-3.5 flex-1 flex flex-col">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slatebg">${item.category || "-"}</span>
-            <h3 class="font-serif text-base font-bold text-navy mt-0.5 leading-snug line-clamp-2">${item.name}</h3>
+          <div class="p-3 flex-1 flex flex-col">
+            <span class="text-[10px] font-bold uppercase tracking-wider ${item.category === "promo" ? "text-red-600" : "text-slatebg"}">${item.category || "-"}</span>
+            <h3 class="font-serif text-sm sm:text-base font-bold text-navy mt-0.5 leading-snug line-clamp-2">${item.name}</h3>
             <p class="text-[11px] text-slatebg mt-1 line-clamp-2 flex-1">${item.description || ""}</p>
-            <div class="mt-3 pt-2.5 border-t border-beige flex items-center justify-between">
-              <div><span class="font-bold text-sm text-navy">${rp(item.price)}</span> <span class="text-[10px] text-slatebg">/ orang</span></div>
-              <span class="text-[10px] font-semibold text-navy bg-beige px-2.5 py-1 rounded-full">Detail →</span>
+            <div class="mt-2.5 pt-2 border-t border-beige flex items-center justify-between">
+              <div><span class="font-bold text-xs sm:text-sm text-navy">${rp(item.price)}</span> <span class="text-[10px] text-slatebg">/org</span></div>
+              <span class="text-[10px] font-semibold text-navy bg-beige px-2 py-0.5 rounded-full">Detail →</span>
             </div>
           </div>
         </article>`;
@@ -559,7 +553,7 @@
     }
 
     function renderBestSellers() {
-      const best = catalogData.filter((c) => c.bestSeller || (Array.isArray(c.labels) && c.labels.includes("Best Seller"))).slice(0, 4);
+      const best = catalogData.filter((c) => c.category === "promo" || c.bestSeller || (Array.isArray(c.labels) && c.labels.includes("Best Seller"))).slice(0, 4);
       const list = best.length ? best : catalogData.slice(0, 4);
       document.getElementById("homeBestSellerGrid").innerHTML = list.length
         ? list.map(cardHTML).join("")
@@ -580,9 +574,12 @@
     window.setFilter = function (f) {
       currentFilter = f;
       document.querySelectorAll(".filter-btn").forEach((b) => {
-        b.className = b.dataset.filter === f
+        const active = b.dataset.filter === f;
+        b.className = active
           ? "filter-btn bg-navy text-white text-xs font-semibold px-3 py-1.5 rounded-full"
-          : "filter-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full";
+          : (b.dataset.filter === "promo"
+            ? "filter-btn bg-white border border-red-300 text-red-600 text-xs font-semibold px-3 py-1.5 rounded-full"
+            : "filter-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1.5 rounded-full");
       });
       renderCatalog();
     };
@@ -591,7 +588,7 @@
       const q = (document.getElementById("searchInput").value || "").toLowerCase();
       const items = catalogData.filter((item) => {
         const labels = Array.isArray(item.labels) ? item.labels.join(" ") : "";
-        const hay = `${item.name || ""} ${item.description || ""} ${labels} ${item.size || ""}`.toLowerCase();
+        const hay = `${item.name || ""} ${item.category || ""} ${item.description || ""} ${labels} ${item.size || ""}`.toLowerCase();
         return (currentFilter === "all" || item.category === currentFilter) && hay.includes(q);
       });
       document.getElementById("catalogGrid").innerHTML = items.length
@@ -599,16 +596,17 @@
         : `<div class="col-span-full text-center py-12 bg-white border border-beige-dark rounded-2xl text-slatebg text-sm">Paket tidak ditemukan.</div>`;
     };
 
-    // Modal Multi-Foto
     window.openModal = function (id) {
       selectedPkg = catalogData.find((x) => x.id === id); if (!selectedPkg) return;
       const imgs = Array.isArray(selectedPkg.images) && selectedPkg.images.length ? selectedPkg.images : (selectedPkg.image ? [selectedPkg.image] : ["https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=800&q=80"]);
       document.getElementById("modalImg").src = selectedPkg.image || imgs[0];
       document.getElementById("modalThumbs").innerHTML = imgs.length > 1
-        ? imgs.map((src) => `<img src="${src}" onclick="document.getElementById('modalImg').src='${src}'" class="w-14 h-14 object-cover rounded-lg cursor-pointer border border-beige-dark hover:border-navy shrink-0" />`).join("")
+        ? imgs.map((src) => `<img src="${src}" onclick="document.getElementById('modalImg').src='${src}'" class="w-14 h-14 aspect-square object-cover rounded-lg cursor-pointer border border-beige-dark hover:border-navy shrink-0" />`).join("")
         : "";
       const labels = Array.isArray(selectedPkg.labels) ? selectedPkg.labels : (selectedPkg.bestSeller ? ["Best Seller"] : []);
-      document.getElementById("modalLabels").innerHTML = labels.map((lb) => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shadow ${lb === "Best Seller" ? "bg-amber-500 text-white" : lb === "Ramah Anak" ? "bg-emerald-600 text-white" : "bg-navy/90 text-white"}">${lb}</span>`).join("");
+      document.getElementById("modalLabels").innerHTML =
+        (selectedPkg.category === "promo" ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shadow bg-red-600 text-white">PROMO</span>` : "") +
+        labels.map((lb) => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shadow ${lb === "Best Seller" ? "bg-amber-500 text-white" : lb === "Ramah Anak" ? "bg-emerald-600 text-white" : "bg-navy/90 text-white"}">${lb}</span>`).join("");
       document.getElementById("modalCat").textContent = selectedPkg.category || "-";
       document.getElementById("modalTitle").textContent = selectedPkg.name;
       document.getElementById("modalMeta").textContent = [selectedPkg.duration, selectedPkg.capacity, selectedPkg.size].filter(Boolean).join(" • ");
@@ -681,7 +679,7 @@
         renderStamps(count);
         const nextVisit = count + 1;
         if ([4, 7, 10].includes(nextVisit)) {
-          msgEl.innerHTML = `🎉 Selamat! Kunjungan berikutnya (ke-<b>${nextVisit}</b>) berhak mendapatkan <b>DISKON MEMBER SPESIAL</b>! Tunjukkan halaman ini ke kasir/admin.`;
+          msgEl.innerHTML = `Selamat! Kunjungan berikutnya (ke-<b>${nextVisit}</b>) berhak mendapatkan <b>DISKON MEMBER SPESIAL</b>! Tunjukkan halaman ini ke kasir/admin.`;
         } else {
           msgEl.innerHTML = count
             ? `Kamu sudah berkunjung <b>${count}x</b>. Terus kumpulkan stempel untuk diskon di kedatangan ke-<b>4, 7, dan 10</b>!`

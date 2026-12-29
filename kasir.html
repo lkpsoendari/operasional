@@ -11,17 +11,8 @@
     tailwind.config = {
       theme: {
         extend: {
-          colors: {
-            navy: '#1B2A4A',
-            'navy-dark': '#111B30',
-            beige: '#F5EFE6',
-            'beige-dark': '#E8DEC8',
-            slatebg: '#5C6F84',
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Playfair Display', 'serif'],
-          },
+          colors: { navy: '#1B2A4A', 'navy-dark': '#111B30', beige: '#F5EFE6', 'beige-dark': '#E8DEC8', slatebg: '#5C6F84' },
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
         },
       },
     };
@@ -29,11 +20,10 @@
 </head>
 <body class="bg-[#FAF8F5] text-navy font-sans antialiased">
 
-  <header class="bg-navy text-white">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+  <header class="bg-navy text-white sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <!-- Logo utuh (hanya bg hitam yang dihilangkan) -->
-        <svg class="w-10 h-10 shrink-0 rounded-lg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <svg class="w-9 h-9 shrink-0 rounded-lg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
           <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
           <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
@@ -42,92 +32,109 @@
           <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
         </svg>
         <div>
-          <h1 class="font-serif font-bold text-lg leading-tight">Kasir &amp; Booking Workshop</h1>
-          <p class="text-[11px] text-white/75">LKP Batik Soendari • Sinkronisasi Otomatis ke Admin</p>
+          <h1 class="font-serif font-bold text-base sm:text-lg leading-tight">Kasir &amp; Booking Workshop</h1>
+          <p class="text-[11px] text-white/75">Pilih paket dari kartu katalog • Sinkronisasi otomatis ke Admin</p>
         </div>
       </div>
-      <a href="index.html" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-2 rounded-lg transition">
-        ← Dashboard Admin
-      </a>
+      <a href="index.html" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-2 rounded-lg transition">← Dashboard Admin</a>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-6">
-    <!-- FORM KASIR -->
-    <div class="md:col-span-2 bg-white border border-beige-dark rounded-3xl p-6 shadow-sm space-y-4">
-      <h2 class="font-serif text-xl font-bold text-navy">Input Transaksi Baru</h2>
-
-      <div>
-        <label class="block text-xs font-semibold mb-1">Nama Customer / Pemesan</label>
-        <input id="custName" type="text" oninput="updatePreview()" placeholder="Contoh: Budi Santoso"
-          class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold mb-1">No. WhatsApp (opsional)</label>
-        <input id="custPhone" type="tel" placeholder="08..."
-          class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold mb-1">Pilih Paket Media</label>
-        <select id="pkgSelect" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm">
-          <option value="">Memuat katalog dari Firebase...</option>
-        </select>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Tanggal Workshop</label>
-          <input id="wsDate" type="date" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
+  <main class="max-w-7xl mx-auto px-4 py-6 grid lg:grid-cols-3 gap-6">
+    <!-- KIRI: KATALOG CARD PILIH PAKET -->
+    <div class="lg:col-span-2 space-y-4">
+      <div class="bg-white border border-beige-dark rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-serif text-lg font-bold text-navy">1. Pilih Paket Media</h2>
+          <input id="kasirSearch" type="text" placeholder="Cari paket..." oninput="renderKasirCatalog()"
+            class="border border-beige-dark rounded-xl px-3.5 py-1.5 text-sm w-full sm:w-56" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Sesi / Jam</label>
-          <select id="wsSession" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm">
-            <option value="08:00 WIB">08:00 WIB</option>
-            <option value="09:00 WIB">09:00 WIB</option>
-            <option value="10:00 WIB">10:00 WIB</option>
-            <option value="11:00 WIB">11:00 WIB</option>
-            <option value="12:00 WIB">12:00 WIB</option>
-            <option value="13:00 WIB">13:00 WIB</option>
-          </select>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setKasirFilter('all')" data-kf="all" class="kf-btn bg-navy text-white text-xs font-semibold px-3 py-1 rounded-full">Semua</button>
+          <button onclick="setKasirFilter('batik-tulis')" data-kf="batik-tulis" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Batik Tulis</button>
+          <button onclick="setKasirFilter('batik-cap')" data-kf="batik-cap" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Batik Cap</button>
+          <button onclick="setKasirFilter('tour-gallery')" data-kf="tour-gallery" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Tour Gallery</button>
+          <button onclick="setKasirFilter('painting')" data-kf="painting" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Painting</button>
+          <button onclick="setKasirFilter('recraft')" data-kf="recraft" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Recraft</button>
+          <button onclick="setKasirFilter('tiedye')" data-kf="tiedye" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Tie Dye</button>
+          <button onclick="setKasirFilter('dokumentasi')" data-kf="dokumentasi" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Dokumentasi</button>
+          <button onclick="setKasirFilter('sewa-ruangan')" data-kf="sewa-ruangan" class="kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full">Sewa Ruangan</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Jumlah Peserta</label>
-          <input id="wsPax" type="number" min="1" value="2" oninput="updatePreview()" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Status Awal</label>
-          <select id="wsStatus" class="w-full border border-beige-dark rounded-xl px-4 py-2.5 text-sm">
-            <option value="Terjadwal">Terjadwal</option>
-            <option value="Selesai">Selesai</option>
-          </select>
-        </div>
-      </div>
-
-      <button onclick="submitTransaction()" id="btnSubmit"
-        class="w-full bg-navy hover:bg-navy-dark text-white font-semibold py-3 rounded-xl transition shadow-sm">
-        Simpan Transaksi &amp; Unduh Nota PDF
-      </button>
+      <div id="kasirCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
     </div>
 
-    <!-- RINGKASAN NOTA -->
-    <div class="bg-beige border border-beige-dark rounded-3xl p-6 space-y-4 h-fit">
-      <h3 class="font-bold text-navy">Ringkasan Nota</h3>
-      <div class="text-xs space-y-2 text-navy/90">
-        <div><span class="text-slatebg block">Kode Nota Otomatis</span><b id="prevNota" class="font-mono">-</b></div>
-        <div><span class="text-slatebg block">Kategori Peserta</span><b id="prevCat">Individu</b></div>
-        <div><span class="text-slatebg block">Harga / orang</span><b id="prevUnit">Rp 0</b></div>
-        <div class="pt-3 border-t border-beige-dark">
-          <span class="text-slatebg block">Total Pembayaran</span>
-          <b id="prevTotal" class="text-2xl text-navy">Rp 0</b>
+    <!-- KANAN: FORM & RINGKASAN NOTA -->
+    <div class="space-y-4">
+      <div class="bg-white border border-beige-dark rounded-3xl p-5 shadow-sm space-y-3 lg:sticky lg:top-20">
+        <h2 class="font-serif text-lg font-bold text-navy">2. Data Pemesan &amp; Nota</h2>
+
+        <div class="bg-beige/70 border border-beige-dark rounded-xl p-2.5 text-xs">
+          <span class="text-slatebg block">Paket Dipilih:</span>
+          <b id="selPkgLabel" class="text-navy">Belum memilih paket</b>
         </div>
-      </div>
-      <div id="syncToast" class="hidden text-xs bg-emerald-100 text-emerald-800 rounded-xl p-3 font-medium">
-        Transaksi berhasil disimpan &amp; otomatis masuk ke Dashboard Admin!
+
+        <input id="custName" type="text" oninput="updatePreview()" placeholder="Nama Customer / Pemesan"
+          class="w-full border border-beige-dark rounded-xl px-3.5 py-2 text-sm" />
+
+        <div class="flex gap-2">
+          <input id="custPhone" type="tel" placeholder="No. WA (08...)" class="flex-1 border border-beige-dark rounded-xl px-3.5 py-2 text-sm" />
+          <button onclick="checkLoyaltyKasir()" class="bg-beige hover:bg-beige-dark text-navy text-xs font-semibold px-3 rounded-xl transition">Cek Member</button>
+        </div>
+        <div id="loyaltyBadgeKasir" class="hidden text-xs rounded-xl p-2.5 font-medium"></div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Tanggal</label>
+            <input id="wsDate" type="date" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Sesi / Jam</label>
+            <select id="wsSession" class="w-full border border-beige-dark rounded-xl px-2.5 py-2 text-xs">
+              <option>08:00 WIB</option><option>09:00 WIB</option><option>10:00 WIB</option>
+              <option>11:00 WIB</option><option>12:00 WIB</option><option>13:00 WIB</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Tarif</label>
+            <select id="wsPriceType" onchange="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2 py-2 text-xs">
+              <option value="wni">WNI</option>
+              <option value="wna">WNA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Peserta</label>
+            <input id="wsPax" type="number" min="1" value="2" oninput="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Diskon (Rp)</label>
+            <input id="wsDiscount" type="number" min="0" value="0" oninput="updatePreview()" class="w-full border border-beige-dark rounded-xl px-2 py-2 text-xs" />
+          </div>
+        </div>
+
+        <select id="wsStatus" class="w-full border border-beige-dark rounded-xl px-3 py-2 text-xs">
+          <option value="Terjadwal">Status: Terjadwal</option>
+          <option value="Proses Finishing">Status: Proses Finishing</option>
+          <option value="Siap Ambil/Kirim">Status: Siap Ambil/Kirim</option>
+          <option value="Selesai">Status: Selesai</option>
+        </select>
+
+        <div class="bg-beige rounded-2xl p-3.5 text-xs space-y-1">
+          <div class="flex justify-between"><span class="text-slatebg">Kode Nota</span><b id="prevNota" class="font-mono">-</b></div>
+          <div class="flex justify-between"><span class="text-slatebg">Subtotal</span><b id="prevSubtotal">Rp 0</b></div>
+          <div class="flex justify-between pt-2 border-t border-beige-dark text-base"><span class="font-bold">TOTAL</span><b id="prevTotal" class="text-navy">Rp 0</b></div>
+        </div>
+
+        <button onclick="submitTransaction()" id="btnSubmit" class="w-full bg-navy hover:bg-navy-dark text-white font-semibold py-3 rounded-xl text-sm transition">
+          Simpan Transaksi &amp; Unduh Nota PDF
+        </button>
+        <div id="syncToast" class="hidden text-xs bg-emerald-100 text-emerald-800 rounded-xl p-3 font-medium">
+          Berhasil disimpan &amp; sinkron ke Dashboard Admin!
+        </div>
       </div>
     </div>
   </main>
@@ -149,146 +156,156 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    let catalog = [];
+    let catalog = [], selectedPkg = null, kasirFilter = "all";
+    let randCode = Math.floor(1000 + Math.random() * 9000);
     const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const normPhone = (p) => { let s = String(p || "").replace(/\D/g, ""); if (s.startsWith("62")) s = "0" + s.slice(2); return s; };
 
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
+    const d = new Date(); d.setDate(d.getDate() + 1);
     document.getElementById("wsDate").value = d.toISOString().split("T")[0];
 
-    let randCode = Math.floor(1000 + Math.random() * 9000);
-
     function makeNotaCode(name, date) {
-      const cleanName = (name || "Cust").trim().replace(/[^a-zA-Z0-9\s]/g, "").replace(/\s+/g, "").slice(0, 16) || "Cust";
-      const cleanDate = (date || "").replace(/-/g, "") || "TGL";
-      return `NOTA-${cleanName}-${cleanDate}/${randCode}`;
+      const cn = (name || "Cust").trim().replace(/[^a-zA-Z0-9\s]/g, "").replace(/\s+/g, "").slice(0, 14) || "Cust";
+      return `NOTA-${cn}-${(date || "").replace(/-/g, "")}/${randCode}`;
     }
 
     async function loadCatalog() {
-      const sel = document.getElementById("pkgSelect");
       const snap = await getDocs(collection(db, "catalog"));
       catalog = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      if (!catalog.length) {
-        sel.innerHTML = `<option value="">Katalog kosong — tambahkan dulu di Admin</option>`;
-        return;
-      }
-      sel.innerHTML = catalog.map((c) => `<option value="${c.id}">${c.name} — ${rp(c.price)} / org</option>`).join("");
+      renderKasirCatalog();
       updatePreview();
     }
 
-    window.updatePreview = function () {
+    window.setKasirFilter = (f) => {
+      kasirFilter = f;
+      document.querySelectorAll(".kf-btn").forEach((b) => {
+        b.className = b.dataset.kf === f
+          ? "kf-btn bg-navy text-white text-xs font-semibold px-3 py-1 rounded-full"
+          : "kf-btn bg-white border border-beige-dark text-navy text-xs font-semibold px-3 py-1 rounded-full";
+      });
+      renderKasirCatalog();
+    };
+
+    window.renderKasirCatalog = () => {
+      const q = (document.getElementById("kasirSearch").value || "").toLowerCase();
+      const list = catalog.filter((c) => (kasirFilter === "all" || c.category === kasirFilter) && `${c.name} ${c.category}`.toLowerCase().includes(q));
+      document.getElementById("kasirCatalogGrid").innerHTML = list.length
+        ? list.map((c) => {
+            const active = selectedPkg && selectedPkg.id === c.id;
+            const cover = c.image || (Array.isArray(c.images) && c.images[0]) || "https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?auto=format&fit=crop&w=500&q=80";
+            return `
+              <button type="button" onclick="selectPkg('${c.id}')" class="text-left bg-white rounded-2xl overflow-hidden border-2 transition flex flex-col ${active ? "border-navy ring-2 ring-navy/20 shadow-md" : "border-beige-dark hover:border-navy/40"}">
+                <div class="h-24 bg-beige w-full relative">
+                  <img src="${cover}" class="w-full h-full object-cover" />
+                  ${active ? `<span class="absolute top-1.5 right-1.5 bg-navy text-white text-[9px] font-bold px-2 py-0.5 rounded-full">✓ Dipilih</span>` : ""}
+                </div>
+                <div class="p-2.5 flex-1">
+                  <div class="text-[9px] uppercase font-bold text-slatebg">${c.category || "-"}</div>
+                  <div class="font-bold text-xs text-navy leading-snug line-clamp-2">${c.name}</div>
+                  <div class="text-[11px] font-semibold text-navy mt-1">WNI ${rp(c.price)}</div>
+                </div>
+              </button>`;
+          }).join("")
+        : `<div class="col-span-full bg-white border border-beige-dark rounded-2xl p-6 text-center text-xs text-slatebg">Paket tidak ditemukan.</div>`;
+    };
+
+    window.selectPkg = (id) => {
+      selectedPkg = catalog.find((x) => x.id === id);
+      document.getElementById("selPkgLabel").textContent = selectedPkg ? selectedPkg.name : "Belum memilih paket";
+      renderKasirCatalog();
+      updatePreview();
+    };
+
+    window.updatePreview = () => {
       const name = document.getElementById("custName").value;
       const date = document.getElementById("wsDate").value;
       const pax = Math.max(1, Number(document.getElementById("wsPax").value || 1));
-      const pkg = catalog.find((x) => x.id === document.getElementById("pkgSelect").value);
-      const unit = pkg ? Number(pkg.price || 0) : 0;
-
+      const type = document.getElementById("wsPriceType").value;
+      const disc = Math.max(0, Number(document.getElementById("wsDiscount").value || 0));
+      const unit = selectedPkg ? Number(type === "wna" && selectedPkg.priceWna ? selectedPkg.priceWna : selectedPkg.price || 0) : 0;
+      const sub = unit * pax;
       document.getElementById("prevNota").textContent = makeNotaCode(name, date);
-      document.getElementById("prevCat").textContent = pax > 20 ? "Rombongan" : "Individu";
-      document.getElementById("prevUnit").textContent = rp(unit);
-      document.getElementById("prevTotal").textContent = rp(unit * pax);
+      document.getElementById("prevSubtotal").textContent = rp(sub);
+      document.getElementById("prevTotal").textContent = rp(Math.max(0, sub - disc));
+    };
+
+    window.checkLoyaltyKasir = async () => {
+      const target = normPhone(document.getElementById("custPhone").value);
+      const badge = document.getElementById("loyaltyBadgeKasir");
+      if (!target) return alert("Isi nomor WA customer dulu.");
+      const snap = await getDocs(collection(db, "bookings"));
+      const count = snap.docs.map((d) => d.data()).filter((b) => normPhone(b.phone) === target && b.status !== "Dibatalkan").length;
+      const next = count + 1;
+      badge.classList.remove("hidden");
+      if ([4, 7, 10].includes(next)) {
+        badge.className = "text-xs rounded-xl p-2.5 font-medium bg-amber-100 text-amber-900 border border-amber-300";
+        badge.innerHTML = `🎉 Kunjungan ke-<b>${next}</b>! Customer berhak <b>Diskon Member</b> (isi nominal di kolom Diskon).`;
+      } else {
+        badge.className = "text-xs rounded-xl p-2.5 font-medium bg-slate-100 text-navy";
+        badge.innerHTML = `Riwayat kunjungan: <b>${count}x</b> (diskon aktif di kunjungan ke-4, 7, 10).`;
+      }
     };
 
     function createLogoDataURL() {
       return new Promise((resolve) => {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">
-          <path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/>
-          <path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/>
-          <path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/>
-          <path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/>
-          <path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/>
-          <path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/>
-        </svg>`;
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = 200; canvas.height = 200;
-          canvas.getContext("2d").drawImage(img, 0, 0);
-          resolve(canvas.toDataURL("image/png"));
-        };
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><path d="M100 0 L100 100 L0 100 C35 88 78 65 100 0 Z" fill="#6F86A0"/><path d="M52 78 C38 62 24 44 18 18 C36 28 50 48 52 78 Z" fill="#A9C9F5"/><path d="M52 78 C46 56 44 34 52 8 C62 34 62 56 52 78 Z" fill="#6F86A0"/><path d="M52 78 C64 56 76 34 90 14 C82 40 68 62 52 78 Z" fill="#A9C9F5"/><path d="M52 78 C36 66 20 56 6 52 C24 46 40 56 52 78 Z" fill="#6F86A0"/><path d="M52 78 C32 82 14 86 4 94 C22 92 40 88 52 78 Z" fill="#A9C9F5"/></svg>`;
+        const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = 200; c.height = 200; c.getContext("2d").drawImage(img, 0, 0); resolve(c.toDataURL("image/png")); };
         img.src = "data:image/svg+xml;base64," + btoa(svg);
       });
     }
 
     async function downloadPDF(data) {
-      const { jsPDF } = window.jspdf;
-      const docPdf = new jsPDF();
-      const logoUrl = await createLogoDataURL();
-
-      docPdf.addImage(logoUrl, "PNG", 14, 10, 22, 22);
-      docPdf.setFontSize(16);
-      docPdf.setTextColor(27, 42, 74);
-      docPdf.text("LKP BATIK SOENDARI", 42, 19);
-      docPdf.setFontSize(9);
-      docPdf.setTextColor(92, 111, 132);
-      docPdf.text("Workshop & Eduwisata Batik | Sesi 08:00 - 13:00 WIB", 42, 25);
-
-      docPdf.setDrawColor(232, 222, 200);
-      docPdf.line(14, 36, 196, 36);
-
-      docPdf.setFontSize(11);
-      docPdf.setTextColor(27, 42, 74);
-      docPdf.text(`No. Nota   : ${data.notaCode}`, 14, 46);
-      docPdf.text(`Customer   : ${data.customerName}`, 14, 54);
-      docPdf.text(`Tanggal    : ${data.date}`, 14, 62);
-      docPdf.text(`Sesi / Jam : ${data.session}`, 14, 70);
-      docPdf.text(`Paket      : ${data.packageName}`, 14, 78);
-      docPdf.text(`Peserta    : ${data.pax} orang (${data.category})`, 14, 86);
-      docPdf.text(`Harga/Org  : ${rp(data.unitPrice)}`, 14, 94);
-      docPdf.text(`Status     : ${data.status}`, 14, 102);
-
-      docPdf.setFontSize(14);
-      docPdf.text(`TOTAL : ${rp(data.total)}`, 14, 118);
-
-      const safeFile = data.notaCode.replace(/[\/\\:*?"<>|]/g, "-");
-      docPdf.save(`${safeFile}.pdf`);
+      const { jsPDF } = window.jspdf; const p = new jsPDF(); const logo = await createLogoDataURL();
+      p.addImage(logo, "PNG", 14, 10, 22, 22);
+      p.setFontSize(16); p.setTextColor(27, 42, 74); p.text("LKP BATIK SOENDARI", 42, 19);
+      p.setFontSize(9); p.text("Jl. PTP II Permata Soekarno Hatta A2 | Sesi 08:00 - 13:00 WIB", 42, 25);
+      p.line(14, 36, 196, 36);
+      p.setFontSize(11);
+      p.text(`No. Nota   : ${data.notaCode}`, 14, 46);
+      p.text(`Customer   : ${data.customerName}`, 14, 54);
+      p.text(`Tanggal    : ${data.date} (${data.session})`, 14, 62);
+      p.text(`Paket      : ${data.packageName}`, 14, 70);
+      p.text(`Peserta    : ${data.pax} orang (${data.category})`, 14, 78);
+      if (data.discount > 0) p.text(`Diskon     : - ${rp(data.discount)}`, 14, 86);
+      p.setFontSize(14); p.text(`TOTAL : ${rp(data.total)}`, 14, 102);
+      p.save(`${data.notaCode.replace(/[\/\\:*?"<>|]/g, "-")}.pdf`);
     }
 
-    window.submitTransaction = async function () {
+    window.submitTransaction = async () => {
       const customerName = document.getElementById("custName").value.trim();
-      const pkg = catalog.find((x) => x.id === document.getElementById("pkgSelect").value);
-      const date = document.getElementById("wsDate").value;
-      const session = document.getElementById("wsSession").value;
-      const pax = Math.max(1, Number(document.getElementById("wsPax").value || 1));
-      const status = document.getElementById("wsStatus").value;
-
       if (!customerName) return alert("Nama customer wajib diisi.");
-      if (!pkg) return alert("Pilih paket terlebih dahulu.");
-
-      const unitPrice = Number(pkg.price || 0);
+      if (!selectedPkg) return alert("Klik salah satu kartu paket di sebelah kiri.");
+      const date = document.getElementById("wsDate").value;
+      const pax = Math.max(1, Number(document.getElementById("wsPax").value || 1));
+      const type = document.getElementById("wsPriceType").value;
+      const unitPrice = Number(type === "wna" && selectedPkg.priceWna ? selectedPkg.priceWna : selectedPkg.price || 0);
+      const discount = Math.max(0, Number(document.getElementById("wsDiscount").value || 0));
       const payload = {
         notaCode: makeNotaCode(customerName, date),
         customerName,
         phone: document.getElementById("custPhone").value.trim(),
-        packageId: pkg.id,
-        packageName: pkg.name,
-        unitPrice,
-        pax,
+        packageId: selectedPkg.id,
+        packageName: selectedPkg.name,
+        unitPrice, pax, discount,
         category: pax > 20 ? "Rombongan" : "Individu",
-        total: unitPrice * pax,
+        total: Math.max(0, unitPrice * pax - discount),
         date,
-        session,
-        status,
+        session: document.getElementById("wsSession").value,
+        status: document.getElementById("wsStatus").value,
         createdAt: serverTimestamp(),
       };
-
       const btn = document.getElementById("btnSubmit");
-      btn.disabled = true;
-      btn.textContent = "Menyimpan...";
+      btn.disabled = true; btn.textContent = "Menyimpan...";
       try {
         await addDoc(collection(db, "bookings"), payload);
         await downloadPDF(payload);
         document.getElementById("syncToast").classList.remove("hidden");
         document.getElementById("custName").value = "";
-        document.getElementById("custPhone").value = "";
+        document.getElementById("wsDiscount").value = "0";
         randCode = Math.floor(1000 + Math.random() * 9000);
         updatePreview();
-      } catch (e) {
-        alert("Gagal menyimpan: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Simpan Transaksi & Unduh Nota PDF";
-      }
+      } catch (e) { alert("Gagal: " + e.message); }
+      finally { btn.disabled = false; btn.textContent = "Simpan Transaksi & Unduh Nota PDF"; }
     };
 
     loadCatalog();
